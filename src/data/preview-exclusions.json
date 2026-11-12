@@ -1,0 +1,4 @@
+{
+  "qr-connect": "Requires a QR generator; daisyUI has no QR component.",
+  "stock-performance": "Requires a chart renderer; daisyUI has no stock chart component."
+}

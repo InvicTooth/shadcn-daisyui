@@ -1,0 +1,10 @@
+{
+  "analytics-card": "Requires Recharts; daisyUI has no chart renderer.",
+  "bar-chart-card": "Requires Recharts; daisyUI has no chart renderer.",
+  "pie-chart-card": "Requires Recharts; daisyUI has no chart renderer.",
+  "sleep-report": "Requires Recharts; daisyUI has no chart renderer.",
+  "visitors": "Requires Recharts; daisyUI has no chart renderer.",
+  "live-waveform": "Requires a custom live waveform renderer.",
+  "icon-preview-grid": "Icon-library selection is outside the daisyUI theme scope.",
+  "typography-specimen": "Font selection is outside the daisyUI theme scope."
+}
