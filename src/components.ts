@@ -1,0 +1,279 @@
+import styles from "./data/component-styles.json";
+
+export function componentCSS(style: string, scope: string) {
+  const geometry = (styles as Record<string, string>)[style].replaceAll(
+    ".theme-scope",
+    scope,
+  );
+  const rules: [string | string[], string][] = [
+    [
+      ".collapse",
+      "border-radius:0;background:transparent;border-color:var(--sc-border);min-height:0;",
+    ],
+    [".collapse-title", "min-height:0;padding-inline:0;"],
+    [".collapse-content", "padding-inline:0;"],
+    [".table", "border-collapse:collapse;"],
+    [".table :is(td,th,tr)", "border-color:var(--sc-border);"],
+    [".table th", "padding-block:0;"],
+    [".table :is(thead,tfoot)", "font-size:inherit;"],
+    [".alert", "border-color:var(--sc-border);box-shadow:none;"],
+    [
+      ".range",
+      "--range-bg:var(--sc-muted);--range-fill:1;--range-thumb:var(--sc-background);--range-thumb-size:.875rem;--range-track-size:.25rem;color:var(--sc-primary);width:100%;",
+    ],
+    [
+      ".range::-moz-range-thumb",
+      "border:1px solid var(--sc-ring);border-radius:100%;background:var(--sc-background);width:.75rem;height:.75rem;",
+    ],
+    [
+      ".modal-box",
+      "max-height:85dvh;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;",
+    ],
+    [
+      ".modal-action",
+      "display:flex;justify-content:flex-end;gap:.5rem;margin:0;",
+    ],
+    [
+      ".drawer-side > :not(.drawer-overlay)",
+      "background:var(--sc-background);color:var(--sc-foreground);border-inline-end:1px solid var(--sc-border);",
+    ],
+    [
+      ".otp > span",
+      "inline-size:var(--otp-w);block-size:var(--otp-size);transition-property:color,background-color,border-color,outline-color,box-shadow;",
+    ],
+    [
+      ".otp",
+      "--otp-size:calc(var(--size-field) * 10);--otp-ch:calc(var(--size-field) * 5);--otp-gap:.25rem;font-size:min(1.25rem,calc(var(--otp-size) * .6));",
+    ],
+    [
+      ".otp.otp-sm",
+      "--otp-size:calc(var(--size-field) * 9);--otp-ch:calc(var(--size-field) * 4.5);",
+    ],
+    [".otp.otp-joined", "--otp-gap:0rem;"],
+    [
+      ".otp > input",
+      "line-height:1;flex-shrink:0;letter-spacing:calc(var(--stride) - 1ch);padding-inline-start:calc((var(--otp-w) - 1ch) / 2 - 1px);",
+    ],
+    [
+      ".otp::after",
+      "margin-inline-start:calc((1ch - var(--otp-w)) / 2 - var(--otp-gap));",
+    ],
+    [
+      ".tooltip::before",
+      "background:var(--sc-foreground);color:var(--sc-background);",
+    ],
+    [".skeleton", "background:var(--sc-muted);"],
+    [".list .list-row", "border-color:transparent;"],
+    [".join .btn", "border-radius:0;"],
+    [
+      ".join input.btn:checked",
+      "background:var(--sc-accent);color:var(--sc-accent-foreground);border-color:var(--sc-border);",
+    ],
+    [
+      ".join .btn:first-child",
+      "border-start-start-radius:var(--radius-field);border-end-start-radius:var(--radius-field);",
+    ],
+    [
+      ".join .btn:last-child",
+      "border-start-end-radius:var(--radius-field);border-end-end-radius:var(--radius-field);",
+    ],
+    [".breadcrumbs", "font-size:.875rem;color:var(--sc-muted-foreground);"],
+    [".avatar.avatar-placeholder > div", "display:grid;place-items:center;"],
+    [
+      ".select::picker(select)",
+      "padding:.25rem;background:var(--sc-popover);color:var(--sc-popover-foreground);border-color:var(--sc-border);",
+    ],
+    [
+      ".select option:is(:checked,:hover,:focus)",
+      "background:var(--sc-accent);color:var(--sc-accent-foreground);",
+    ],
+    [".file-input", "min-height:0;color:var(--sc-foreground);font-weight:400;"],
+    [
+      ".file-input::file-selector-button",
+      "background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;",
+    ],
+    [".file-input:disabled", "opacity:.5;"],
+    [".validator:user-invalid", "border-color:var(--color-error);"],
+    [".validator:user-valid", "border-color:var(--color-success);"],
+    [
+      ".chat-bubble",
+      "min-height:0;max-width:100%;background:var(--sc-secondary);color:var(--sc-secondary-foreground);",
+    ],
+    [
+      ".mockup-code",
+      "background:var(--sc-muted);color:var(--sc-foreground);border:1px solid var(--sc-border);",
+    ],
+    [
+      ".timeline-box",
+      "background:var(--sc-card);color:var(--sc-card-foreground);border:1px solid var(--sc-border);border-radius:var(--radius-box);padding:calc(var(--size-field) * 4);",
+    ],
+    [".stat", "padding:calc(var(--size-field) * 4);"],
+    [".stat-value", "font-size:calc(var(--size-field) * 10);line-height:1.2;"],
+    [":is(.stat-title,.stat-desc)", "color:var(--sc-muted-foreground);"],
+    [".hero-content", "padding:calc(var(--size-field) * 6);"],
+    [".footer", "gap:calc(var(--size-field) * 6);font-size:.875rem;"],
+    [
+      ".dock",
+      "height:calc(var(--size-field) * 20);background:var(--sc-card);color:var(--sc-card-foreground);border-color:var(--sc-border);",
+    ],
+    [
+      ".dock > :is(.dock-active,[aria-current=page])",
+      "color:var(--sc-primary);",
+    ],
+    [".link", "color:var(--sc-foreground);text-underline-offset:4px;"],
+    [
+      ".link:focus-visible",
+      "outline:2px solid var(--sc-ring);outline-offset:3px;",
+    ],
+    [".tab-content", "color:var(--sc-foreground);"],
+    [".divider", "height:auto;min-height:1px;"],
+  ];
+  // daisyUI-only semantic variants keep their meaning after the source adapters.
+  for (const role of [
+    "primary",
+    "secondary",
+    "accent",
+    "neutral",
+    "info",
+    "success",
+    "warning",
+    "error",
+  ]) {
+    const color = `var(--color-${role})`,
+      content = `var(--color-${role}-content)`;
+    rules.push(
+      [
+        `.badge.badge-${role}:not(.badge-outline,.badge-ghost)`,
+        ["neutral", "info", "success", "warning"].includes(role)
+          ? `background:${color};color:${content};`
+          : "",
+      ],
+      [
+        `.chat-bubble.chat-bubble-${role}`,
+        `background:${color};color:${content};`,
+      ],
+      [
+        [
+          `.progress.progress-${role}`,
+          `.range.range-${role}`,
+          `.link.link-${role}`,
+        ],
+        `color:${color};`,
+      ],
+      [
+        [
+          `.checkbox.checkbox-${role}:is(:checked,:indeterminate)`,
+          `.radio.radio-${role}:checked`,
+        ],
+        role === "primary"
+          ? ""
+          : `background:${color};border-color:${color};color:${content};`,
+      ],
+      [`.toggle.toggle-${role}:checked`, `background:${color};`],
+      [
+        [
+          `.input.input-${role}`,
+          `.textarea.textarea-${role}`,
+          `.select.select-${role}`,
+          `.file-input.file-input-${role}`,
+        ],
+        `border-color:${color};`,
+      ],
+      [
+        [
+          `.badge.badge-${role}.badge-outline`,
+          `.badge.badge-${role}.badge-dash`,
+        ],
+        `background:transparent;border-color:${color};color:${color};`,
+      ],
+      [
+        `.badge.badge-${role}.badge-soft`,
+        `background:color-mix(in oklab,${color} 10%,transparent);color:${color};border-color:transparent;`,
+      ],
+      [
+        `.btn.btn-${role}.btn-soft`,
+        `background:color-mix(in oklab,${color} 10%,transparent);color:${color};border-color:transparent;`,
+      ],
+      [
+        `.btn.btn-${role}.btn-soft:hover`,
+        `background:color-mix(in oklab,${color} 20%,transparent);`,
+      ],
+      [
+        [`.btn.btn-${role}.btn-outline`, `.btn.btn-${role}.btn-dash`],
+        `--ad-btn-bd:${color};--ad-btn-fg:${color};--ad-btn-hover:${color};--ad-btn-hover-fg:${content};`,
+      ],
+    );
+  }
+  // Extra daisyUI sizes have no shadcn counterpart; retain a monotonic scale.
+  for (const [size, factor] of [
+    ["xs", 4],
+    ["sm", 5],
+    ["md", 6],
+    ["lg", 7],
+    ["xl", 8],
+  ] as const) {
+    rules.push([
+      [`.checkbox.checkbox-${size}`, `.radio.radio-${size}`],
+      `width:calc(var(--size-selector) * ${factor});height:calc(var(--size-selector) * ${factor});`,
+    ]);
+  }
+  for (const [size, factor, font] of [
+    ["xs", 6, ".625rem"],
+    ["sm", 7, ".75rem"],
+    ["lg", 9, ".875rem"],
+    ["xl", 10, "1rem"],
+  ] as const) {
+    rules.push([
+      `.badge.badge-${size}`,
+      `height:calc(var(--size-field) * ${factor});font-size:${font};`,
+    ]);
+  }
+  rules.push(
+    [
+      [".input.input-xl", ".select.select-xl", ".file-input.file-input-xl"],
+      "height:calc(var(--size-field) * 14);font-size:1rem;",
+    ],
+    [
+      ".select.select-xs",
+      "height:calc(var(--size-field) * 6);font-size:.75rem;",
+    ],
+    [".select.select-lg", "height:calc(var(--size-field) * 12);"],
+    [
+      ".file-input.file-input-xs",
+      "height:calc(var(--size-field) * 6);font-size:.75rem;",
+    ],
+    [
+      ".file-input.file-input-sm",
+      "height:calc(var(--size-field) * 8);font-size:.75rem;",
+    ],
+    [".file-input.file-input-lg", "height:calc(var(--size-field) * 12);"],
+    [
+      ".textarea.textarea-xs",
+      "min-height:calc(var(--size-field) * 12);font-size:.625rem;",
+    ],
+    [
+      ".textarea.textarea-sm",
+      "min-height:calc(var(--size-field) * 16);font-size:.75rem;",
+    ],
+    [
+      ".textarea.textarea-lg",
+      "min-height:calc(var(--size-field) * 24);font-size:1rem;",
+    ],
+    [
+      ".textarea.textarea-xl",
+      "min-height:calc(var(--size-field) * 28);font-size:1.125rem;",
+    ],
+  );
+  return (
+    geometry +
+    "\n" +
+    rules
+      .filter(([, body]) => body)
+      .map(
+        ([selector, body]) =>
+          `${(Array.isArray(selector) ? selector : [selector]).map((part) => `${scope} ${part}`).join(",")}{${body}}`,
+      )
+      .join("\n") +
+    `\n@supports(appearance:base-select){${scope} .select,${scope} .select::picker(select){appearance:base-select;}}`
+  );
+}
