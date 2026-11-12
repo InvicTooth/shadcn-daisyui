@@ -1,0 +1,102 @@
+import { expect, test } from "bun:test";
+import { compile } from "@tailwindcss/node";
+import { ADAPTER } from "../src/adapter";
+import { build, config, sourceTokens, themeTokens } from "../src/engine";
+
+test("preserves source color roles and avoids the --border color/width collision", () => {
+  const c = config({ mode: "dark", baseColor: "stone", theme: "blue" });
+  const source = sourceTokens(c, "dark");
+  const mapped = themeTokens(c, "dark");
+  expect(mapped["--border"]).toBe("1px");
+  expect(mapped["--sc-border"]).toBe(source.border);
+  expect(mapped["--color-primary"]).toBe(source.primary);
+  expect(mapped["--sc-card"]).toBe(source.card);
+  expect(mapped["--sc-input"]).toBe(source.input);
+});
+
+test("all installed daisyUI theme variables are supplied for every profile and mode", async () => {
+  const native = JSON.parse(
+    (await Bun.file("node_modules/daisyui/theme/light/object.js").text())
+      .replace(/^export default /, "")
+      .replace(/;\s*$/, ""),
+  );
+  const keys = Object.keys(native).filter((key) => key.startsWith("--"));
+  for (const style of Object.keys(ADAPTER.profiles))
+    for (const mode of ["light", "dark"] as const) {
+      const tokens = themeTokens(config({ style }), mode);
+      expect(
+        keys.filter((key) => !tokens[key]),
+        `${style} ${mode}`,
+      ).toEqual([]);
+    }
+});
+
+test("inherits root tokens and radius when importing partial dark overrides", () => {
+  const c = config({
+    custom: {
+      light: {
+        background: "#fff",
+        foreground: "#111",
+        primary: "#246",
+        radius: "12px",
+      },
+      dark: { primary: "#acf" },
+    },
+    menuAccent: "bold",
+  });
+  const dark = sourceTokens(c, "dark");
+  expect(dark.background).toBe("#fff");
+  expect(dark.primary).toBe("#acf");
+  expect(dark.accent).toBe("#acf");
+  expect(dark.radius).toBe("12px");
+});
+
+test("normalizes stored options and forces square styles to zero radius", () => {
+  expect(config({ style: "missing", baseColor: "missing" }).style).toBe("nova");
+  expect(config({ style: "sera", radius: "large" }).radius).toBe("none");
+  expect(build({ name: "studio" }, "plain")).toContain(
+    '[data-theme="studio-theme"]',
+  );
+});
+
+for (const style of Object.keys(ADAPTER.profiles))
+  test(`${style}: exported Tailwind theme compiles with installed daisyUI`, async () => {
+    const result = await compile(
+      '@import "tailwindcss";\n@plugin "daisyui" {themes:false;}\n' +
+        build({ style }, "plugin"),
+      { base: process.cwd(), onDependency: () => {} },
+    );
+    const css = result.build([
+      "btn",
+      "btn-primary",
+      "btn-xs",
+      "btn-sm",
+      "btn-lg",
+      "input",
+      "card",
+      "checkbox",
+      "toggle",
+    ]);
+    expect(css).not.toContain("@plugin");
+    expect(css).toContain("--sc-border");
+    expect(css).toContain('[data-theme="neutral-dark"]');
+    expect(css).not.toContain("undefined");
+    expect(css).not.toContain("NaN");
+  });
+
+test("old saved font options are discarded and exports leave the host font alone", () => {
+  const c = config(
+    JSON.parse(
+      '{"font":"geist","fontHeading":"inter","locks":["font","fontHeading","style"],"style":"vega"}',
+    ),
+  );
+  expect(c.style).toBe("vega");
+  expect(c).not.toHaveProperty("font");
+  expect(c).not.toHaveProperty("fontHeading");
+  expect(c.locks).toEqual(["style"]);
+  for (const format of ["plain", "plugin"]) {
+    expect(build(c, format)).not.toMatch(
+      /@font-face|--sc-font-|font-family:|data:font\//,
+    );
+  }
+});
