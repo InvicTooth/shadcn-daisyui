@@ -102,6 +102,38 @@ test("preview uses daisyUI modal, drawer, input, OTP and radio controls", async 
   });
 });
 
+test("drawer covers the sticky header and closes from its top overlay", async ({
+  page,
+}) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.locator("#tab-components").click();
+    const drawer = page.locator('[data-component="drawer"]');
+    const trigger = drawer.getByRole("button", {
+      name: "Open drawer",
+      exact: true,
+    });
+    await trigger.click();
+    const topIsCovered = () =>
+      page.evaluate(() =>
+        [24, innerWidth - 24].every((x) =>
+          document.elementFromPoint(x, 30)?.closest(".drawer-side"),
+        ),
+      );
+    await expect.poll(topIsCovered).toBe(true);
+    await drawer.locator(".drawer-overlay").click({
+      position: { x: width - 24, y: 30 },
+    });
+    await expect(drawer.locator(".drawer-toggle")).not.toBeChecked();
+    await trigger.click();
+    await expect.poll(topIsCovered).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(drawer.locator(".drawer-toggle")).not.toBeChecked();
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test("menu options, native HTML and theme CSS exports keep the narrowed scope", async ({
   page,
 }) => {

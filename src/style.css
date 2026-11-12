@@ -486,6 +486,11 @@ html[data-ui-mode="dark"] {
   overflow: hidden;
   isolation: isolate;
 }
+.preview-frame:has(.drawer-toggle:checked) {
+  /* Lift the drawer's stacking context above the sticky app header. */
+  position: relative;
+  z-index: 50;
+}
 .preview-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
