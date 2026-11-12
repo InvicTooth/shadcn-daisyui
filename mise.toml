@@ -1,0 +1,36 @@
+[tasks.dev]
+run = "bun run dev"
+
+[tasks.check]
+depends = ["check:browser"]
+
+[tasks."check:fast"]
+run = [
+  "biome check --write",
+  "bunx tsc --noEmit",
+  "bun test tests/*.test.ts",
+  "bun run build",
+]
+
+[tasks."check:browser"]
+depends = ["check:fast"]
+run = "bunx playwright test"
+
+[tasks.update]
+depends_post = "check:fast"
+run = [
+  "bun update --latest",
+  "bunx biome migrate --write",
+  "bun run scripts/sync-shadcn.ts",
+]
+alias = "u"
+
+[tasks."deploy:check"]
+run = [
+  "bun run build",
+  "node node_modules/cf/bin/cf deploy dist --dry-run"
+]
+
+[tasks.deploy]
+depends = ["check"]
+run = "node node_modules/cf/bin/cf deploy dist"
