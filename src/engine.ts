@@ -4,6 +4,7 @@ import { componentCSS } from "./components";
 import SOURCE_LICENSE from "./data/shadcn-license.txt?raw";
 import rawData from "./data/themes.json";
 import { LocalizedError } from "./locales/messages";
+import { TOKEN_VARIABLES, token } from "./tokens";
 export type Tokens = Record<string, string>;
 export type Mode = "light" | "dark";
 export type CustomTheme = { light: Tokens; dark: Tokens };
@@ -199,24 +200,12 @@ export function themeTokens(c: ThemeConfig, mode: Mode) {
   const t = sourceTokens(c, mode),
     p = ADAPTER.profiles[c.style];
   const d: Tokens = {};
-  for (const [key, value] of Object.entries(t)) d[`--sc-${key}`] = value;
-  const map = {
-    background: "base-100",
-    foreground: "base-content",
-    muted: "base-200",
-    primary: "primary",
-    "primary-foreground": "primary-content",
-    secondary: "secondary",
-    "secondary-foreground": "secondary-content",
-    accent: "accent",
-    "accent-foreground": "accent-content",
-    destructive: "error",
-  };
-  for (const [s, target] of Object.entries(map)) d[`--color-${target}`] = t[s];
+  for (const [source, variable] of Object.entries(TOKEN_VARIABLES))
+    d[variable] = t[source];
   d["--color-base-300"] =
-    `color-mix(in oklab, ${t.muted} 92%, ${t.foreground})`;
-  d["--color-neutral"] = t.foreground;
-  d["--color-neutral-content"] = t.background;
+    "color-mix(in oklab, var(--color-base-200) 92%, var(--color-base-content))";
+  d["--color-neutral"] = "var(--color-base-content)";
+  d["--color-neutral-content"] = "var(--color-base-100)";
   for (const [role, palette] of Object.entries({
     info: "blue",
     success: "green",
@@ -252,30 +241,21 @@ function scopeFor(c: ThemeConfig, defaultTheme: boolean, controllers: boolean) {
   return `:is(${defaultTheme ? ":root:not([data-theme]), " : ""}${controllers ? `${controllerSelector(name)},${controllerSelector(`${name}-dark`)},` : ""}[data-theme="${name}"], [data-theme="${name}-dark"])`;
 }
 function utilityCSS(c: ThemeConfig, scope: string) {
-  let out = `${scope} {\n  background-color: var(--sc-background);\n  color: var(--sc-foreground);\n}\n`;
-  for (const name of ["card", "popover", "muted", "sidebar"])
-    out += `${scope} .bg-${name} { background-color: var(--sc-${name}); }\n`;
-  for (const name of [
-    "foreground",
-    "muted-foreground",
-    "card-foreground",
-    "popover-foreground",
-    "primary-foreground",
-  ])
-    out += `${scope} .text-${name} { color: var(--sc-${name}); }\n`;
-  out += `${scope} .border-border { border-color: var(--sc-border); }\n`;
+  let out = `& { background-color: ${token("background")}; color: ${token("foreground")}; }\n`;
+  out += "& .text-muted-foreground { color: var(--sc-muted-foreground); }\n";
   if (c.menuColor.startsWith("inverted"))
-    out += `${scope} :is(.menu,.dropdown-content) { background: var(--sc-foreground); color: var(--sc-background); }\n${scope} :is(.menu li > :is(a,button,summary)):is(:hover,:focus-visible,.menu-active,[aria-selected=true]) { background: color-mix(in oklab,var(--sc-background) 14%,transparent); color: var(--sc-background); }\n`;
+    out += `& :is(.menu,.dropdown-content) { background: ${token("foreground")}; color: ${token("background")}; }\n& :is(.menu li > :is(a,button,summary)):is(:hover,:focus-visible,.menu-active,[aria-selected=true]) { background: color-mix(in oklab,${token("background")} 14%,transparent); color: ${token("background")}; }\n`;
   if (c.menuColor.endsWith("translucent")) {
     const surface = c.menuColor.startsWith("inverted")
       ? "foreground"
       : "popover";
-    out += `${scope} :is(.menu,.dropdown-content) { background: color-mix(in oklab,var(--sc-${surface}) 80%,transparent); backdrop-filter: blur(16px); }\n`;
+    out += `& :is(.menu,.dropdown-content) { background: color-mix(in oklab,${token(surface)} 80%,transparent); backdrop-filter: blur(16px); }\n`;
   }
-  out += `${scope} :is(button,[role="button"]):not(:disabled) { cursor: ${c.pointer ? "pointer" : "default"}; }\n`;
+  out += `& :is(button,[role="button"]):not(:disabled) { cursor: ${c.pointer ? "pointer" : "default"}; }\n`;
   if (c.rtl)
-    out += `${scope} { direction: rtl; }\n${scope} :is(.input,.textarea,.select,th,.collapse-title) { text-align:start; }\n${scope} .directional { transform:scaleX(-1); }\n`;
-  return out;
+    out +=
+      "& { direction: rtl; }\n& :is(.input,.textarea,.select,th,.collapse-title) { text-align:start; }\n& .directional { transform:scaleX(-1); }\n";
+  return `${scope} {\n${out}}\n`;
 }
 export function build(
   c0: Partial<ThemeConfig>,
@@ -290,6 +270,16 @@ export function build(
     light: themeTokens(c, "light"),
     dark: themeTokens(c, "dark"),
   };
+  if (options.themeOnly)
+    for (const tokens of Object.values(modeTokens)) {
+      const values = Object.values(tokens);
+      for (const key of Object.keys(tokens))
+        if (
+          key.startsWith("--sc-") &&
+          !values.some((value) => value.includes(`var(${key})`))
+        )
+          delete tokens[key];
+    }
   const scope = scopeFor(c, defaultTheme, controllers);
   let out = "";
   if (options.header !== false) {
@@ -305,15 +295,15 @@ export function build(
   }
   if (format !== "plugin" && defaultTheme)
     out += `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    color-scheme: dark;\n${declarations(modeTokens.dark, "    ")}\n  }\n}\n\n`;
-  out +=
-    "/* Reusable component styling. Keep this section with the theme. */\n";
-  if (!options.themeOnly)
+  if (!options.themeOnly) {
+    out += "/* Component geometry and states. Load with the theme. */\n";
     out +=
       ADAPTER.buildCSS(c.style, scope) +
       "\n" +
       componentCSS(c.style, scope) +
       "\n" +
       utilityCSS(c, scope);
+  }
   return out;
 }
 export function parseImport(text: string): CustomTheme {

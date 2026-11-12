@@ -194,3 +194,89 @@ test("semantic colors, extra sizes and plain CSS theme controllers remain usable
     await external.close();
   }
 });
+
+test("daisyUI variable overrides update adapted components in every style and mode", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  const roles = ["primary", "secondary", "accent"];
+  const samples =
+    roles
+      .map(
+        (role) =>
+          `<div data-role="${role}"><i style="background:var(--color-${role});color:var(--color-${role}-content)"></i><button class="btn btn-${role}">Save</button><span class="badge badge-${role}">New</span><div class="chat-bubble chat-bubble-${role}">Hello</div></div>`,
+      )
+      .join("") +
+    '<i id="base" style="background:var(--color-base-100);color:var(--color-base-content)"></i><input class="checkbox checkbox-primary" type="checkbox" checked/><input class="toggle toggle-primary" type="checkbox" checked/><input class="range range-primary" type="range"/>';
+  const compiler = await compile(
+    '@import "tailwindcss";@plugin "daisyui"{themes:false;}',
+    { base: process.cwd(), onDependency: () => {} },
+  );
+  const base = compiler.build(
+    [...samples.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(" ")),
+  );
+  const external = await context.newPage();
+  try {
+    for (const style of Object.keys(profiles)) {
+      await page.locator("#style-select").selectOption(style);
+      await page.locator("#get-code").click();
+      await page.locator('[data-code="plain"]').click();
+      const css = await page.locator("#export-code").inputValue();
+      await page.locator('[data-close="code-dialog"]').click();
+      for (const mode of ["light", "dark"]) {
+        await external.setContent(
+          `<html data-theme="outside"><head><style>${base}${css}*{transition:none!important}</style></head><body><div id="theme" data-theme="neutral${mode === "dark" ? "-dark" : ""}" style="--color-primary:#c52746;--color-primary-content:#fff0dd;--color-secondary:#1b6a4b;--color-secondary-content:#f2fff7;--color-accent:#4d26af;--color-accent-content:#f5f0ff;--color-base-100:#faf2ef;--color-base-content:#243642">${samples}</div></body></html>`,
+        );
+        const failures = await external.evaluate((profile) => {
+          const styleOf = (selector: string, root: ParentNode = document) => {
+            const el = root.querySelector(selector);
+            if (!el) throw new Error(`Missing override probe: ${selector}`);
+            return getComputedStyle(el);
+          };
+          const failures: string[] = [];
+          for (const row of document.querySelectorAll<HTMLElement>(
+            "[data-role]",
+          )) {
+            const expected = styleOf("i", row);
+            for (const selector of [".btn", ".badge", ".chat-bubble"]) {
+              const actual = styleOf(selector, row);
+              // Sera's primary/secondary badges intentionally use text-only source styles.
+              if (
+                profile === "sera" &&
+                selector === ".badge" &&
+                row.dataset.role !== "accent"
+              ) {
+                if (actual.backgroundColor !== "rgba(0, 0, 0, 0)")
+                  failures.push(`${row.dataset.role} ${selector}`);
+                continue;
+              }
+              if (
+                actual.backgroundColor !== expected.backgroundColor ||
+                actual.color !== expected.color
+              )
+                failures.push(`${row.dataset.role} ${selector}`);
+            }
+          }
+          const primary = styleOf('[data-role="primary"] i');
+          for (const selector of [".checkbox", ".toggle"])
+            if (styleOf(selector).backgroundColor !== primary.backgroundColor)
+              failures.push(selector);
+          if (styleOf(".range").color !== primary.backgroundColor)
+            failures.push(".range");
+          const base = styleOf("#base"),
+            theme = styleOf("#theme");
+          if (
+            theme.backgroundColor !== base.backgroundColor ||
+            theme.color !== base.color
+          )
+            failures.push("base");
+          return failures;
+        }, style);
+        expect(failures, `${style} ${mode}`).toEqual([]);
+      }
+    }
+  } finally {
+    await external.close();
+  }
+});

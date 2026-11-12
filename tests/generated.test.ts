@@ -8,6 +8,12 @@ for (const style of Object.keys(profiles) as (keyof typeof generated)[]) {
     const source = await Bun.file(
       `tests/fixtures/shadcn/style-${style}.css`,
     ).text();
-    expect(await compileComponents(source)).toBe(generated[style]);
+    expect(await compileComponents(source)).toEqual(generated[style]);
+    expect(generated[style].rules).not.toMatch(
+      /data-slot|data-state|data-open|data-closed|data-starting-style|data-ending-style|group\\\/|@property|@layer/,
+    );
+    expect(generated[style].globals).not.toMatch(
+      /:root|--tw-animation-|@keyframes/,
+    );
   });
 }

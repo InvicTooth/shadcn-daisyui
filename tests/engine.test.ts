@@ -31,6 +31,28 @@ test("all installed daisyUI theme variables are supplied for every profile and m
     }
 });
 
+test("exports only referenced extension tokens and avoids duplicate common roles", () => {
+  for (const style of Object.keys(ADAPTER.profiles))
+    for (const format of ["plain", "plugin"]) {
+      const css = build({ style }, format);
+      const references = new Set(
+        [...css.matchAll(/var\(\s*(--sc-[\w-]+)/g)].map((match) => match[1]),
+      );
+      const declarations = new Set(
+        [...css.matchAll(/\s(--sc-[\w-]+):/g)].map((match) => match[1]),
+      );
+      expect([...declarations].sort()).toEqual([...references].sort());
+      expect(css).not.toMatch(
+        /--sc-(?:primary|secondary|accent|destructive|background|foreground|muted|sidebar)\s*[:)]|--sc-chart-|--sc-sidebar-/,
+      );
+      expect(css).not.toMatch(/(--[\w-]+):\s*var\(\1\)/);
+      expect(css).not.toMatch(/\[data-(?:slot|size|variant|state|open|closed)/);
+      expect(Buffer.byteLength(css)).toBeLessThan(100_000);
+      const themeOnly = build({ style }, format, { themeOnly: true });
+      expect(themeOnly).not.toMatch(/--sc-(?!radius\b)|Component geometry/);
+    }
+});
+
 test("inherits root tokens and radius when importing partial dark overrides", () => {
   const c = config({
     custom: {

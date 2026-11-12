@@ -1,6 +1,7 @@
 import { devDependencies } from "../package.json";
 import profiles from "./data/profiles.json";
 import data from "./data/themes.json";
+import { token } from "./tokens";
 
 type Profile = (typeof profiles)[keyof typeof profiles];
 const PROFILES: Record<string, Profile> = profiles;
@@ -13,7 +14,7 @@ const SHADOW: Record<string, string> = {
   lg: "0 10px 15px -3px rgb(0 0 0 / .1),0 4px 6px -4px rgb(0 0 0 / .1)",
   "2xl": "0 25px 50px -12px rgb(0 0 0 / .25)",
 };
-const c = (name: string) => `var(--sc-${name})`;
+const c = token;
 const mix = (name: string, alpha: number) =>
   `color-mix(in oklab,${c(name)} ${alpha * 100}%,transparent)`;
 const ld = (light: string, dark: string) =>
@@ -30,9 +31,7 @@ function buildCSS(style = "nova", scope = ":root") {
   const add = (selectors: string | string[], body: string) => {
     if (!body) return;
     const list = Array.isArray(selectors) ? selectors : [selectors];
-    rules.push(
-      `${list.map((x) => (x ? `${S} ${x}` : S)).join(",\n")}{${body}}`,
-    );
+    rules.push(`${list.map((x) => (x ? `& ${x}` : "&")).join(",\n")}{${body}}`);
   };
   const geometry = (name: string) =>
     (p.rules as Record<string, string>)[name] || "";
@@ -66,7 +65,7 @@ function buildCSS(style = "nova", scope = ":root") {
     : ld(c("border"), c("input"));
 
   rules.push(
-    `/* shadcn/create ${key} style, adapted to daisyUI ${devDependencies.daisyui}.\n * ${p.source}\n * Load after daisyUI. Theme values live in --sc-*; no React required. */`,
+    `/* shadcn/create ${key}, adapted to daisyUI ${devDependencies.daisyui}.\n * ${p.source}\n * Uses daisyUI variables plus --sc-* for additional roles. */`,
   );
   add(
     "",
@@ -112,7 +111,7 @@ function buildCSS(style = "nova", scope = ":root") {
     `--ad-btn-bg:transparent;--ad-btn-bd:transparent;--ad-btn-fg:${c("foreground")};--ad-btn-hover:${ld(c("muted"), mix("muted", 0.5))};`,
   );
   add(
-    [".btn.btn-error", '.btn[data-variant="destructive"]'],
+    ".btn.btn-error",
     `--ad-btn-bg:${ld(mix("destructive", 0.1), mix("destructive", 0.2))};--ad-btn-bd:transparent;--ad-btn-fg:${c("destructive")};--ad-btn-hover:${ld(mix("destructive", 0.2), mix("destructive", 0.3))};`,
   );
   add(
@@ -148,10 +147,7 @@ function buildCSS(style = "nova", scope = ":root") {
     `outline:none;border-color:${c("ring")};box-shadow:${ring()},var(--ad-btn-shadow);`,
   );
   add(
-    [
-      ".btn.btn-error:focus-visible",
-      '.btn[data-variant="destructive"]:focus-visible',
-    ],
+    ".btn.btn-error:focus-visible",
     `border-color:${mix("destructive", 0.4)};box-shadow:${invalidRing};`,
   );
   add(
@@ -227,10 +223,7 @@ function buildCSS(style = "nova", scope = ":root") {
     ".select",
     `display:inline-flex;align-items:center;justify-content:space-between;white-space:nowrap;${geometry("select-trigger")}height:${p.selectHeight};padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='gray' stroke-width='1.5'%3E%3Cpath d='m5 6 3-3 3 3M5 10l3 3 3-3'/%3E%3C/svg%3E");background-position:right .5rem center;background-repeat:no-repeat;background-size:1rem 1rem;`,
   );
-  add(
-    [".select.select-sm", '.select[data-size="sm"]'],
-    `height:${p.selectSmallHeight};`,
-  );
+  add(".select.select-sm", `height:${p.selectSmallHeight};`);
   add([".input.input-sm"], `height:${p.buttonHeights.sm};`);
   add([".input.input-xs"], `height:${p.buttonHeights.xs};font-size:.75rem;`);
   add([".input.input-lg"], `height:${p.buttonHeights.lg};`);
@@ -304,7 +297,7 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   if (!["lyra", "mira"].includes(key))
     rules.push(
-      `@media(min-width:48rem){${S} .input,${S} .textarea{font-size:.875rem;line-height:1.25rem;}}`,
+      "@media(min-width:48rem){& .input,& .textarea{font-size:.875rem;line-height:1.25rem;}}",
     );
 
   /* Cards use sibling header/body/footer, retaining .card and .card-body. */
@@ -316,13 +309,13 @@ function buildCSS(style = "nova", scope = ":root") {
     ".card",
     `--ad-card-space:${p.cardSpace};display:flex;flex-direction:column;gap:var(--ad-card-space);padding:var(--ad-card-space) 0;overflow:hidden;border:0;border-radius:0;background-color:${c("card")};color:${c("card-foreground")};box-shadow:0 0 0 1px ${cardRing},${SHADOW[p.cardShadow]};${geometry("card")}`,
   );
-  add('.card[data-size="sm"]', `--ad-card-space:${p.cardSmallSpace};`);
+  add(".card.card-sm", `--ad-card-space:${p.cardSmallSpace};`);
   add(
-    [".card-header", '.card > [data-slot="card-header"]'],
+    ".card-header",
     `display:grid;align-items:start;grid-auto-rows:min-content;padding:0 var(--ad-card-space);${geometry("card-header")}`,
   );
   add(
-    [".card-body", ".card-content", '.card > [data-slot="card-content"]'],
+    ".card-body",
     "display:flex;flex-direction:column;flex:1 1 auto;gap:1rem;padding:0 var(--ad-card-space);font-size:inherit;",
   );
   add(".card-title", `display:block;margin:0;${geometry("card-title")}`);
@@ -331,19 +324,12 @@ function buildCSS(style = "nova", scope = ":root") {
     `margin:0;color:${c("muted-foreground")};${geometry("card-description")}`,
   );
   if (p.smallTitle)
-    add(
-      '.card[data-size="sm"] .card-title',
-      "font-size:.875rem;line-height:1.25rem;",
-    );
+    add(".card.card-sm .card-title", "font-size:.875rem;line-height:1.25rem;");
   add(
-    [".card-footer", '.card > [data-slot="card-footer"]'],
+    ".card-footer",
     `display:flex;align-items:center;gap:.5rem;padding:0 var(--ad-card-space);border:0;border-color:${c("border")};${p.cardFooterBorder ? "border-top:1px solid var(--sc-border);padding:var(--ad-card-space);" : ""}${p.cardFooterFill ? `background:${mix("muted", 0.5)};` : ""}`,
   );
-  if (p.cardFooterInset)
-    add(
-      [".card:has(>.card-footer)", '.card:has(>[data-slot="card-footer"])'],
-      "padding-bottom:0;",
-    );
+  if (p.cardFooterInset) add(".card:has(>.card-footer)", "padding-bottom:0;");
   add(
     [".card-header.border-b", ".card-footer.border-t"],
     "border-color:var(--sc-border);",
@@ -376,7 +362,7 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(".badge.badge-ghost", `background:transparent;color:${c("foreground")};`);
   add(
-    [".badge.badge-error", '.badge[data-variant="destructive"]'],
+    ".badge.badge-error",
     `background:${ld(mix("destructive", 0.1), mix("destructive", 0.2))};color:${c("destructive")};`,
   );
   add(
@@ -397,7 +383,7 @@ function buildCSS(style = "nova", scope = ":root") {
       `background:transparent;color:${c("foreground")};border:0;`,
     );
     add(
-      [".badge.badge-error", '.badge[data-variant="destructive"]'],
+      ".badge.badge-error",
       `background:transparent;color:${c("destructive")};`,
     );
   }
@@ -631,9 +617,9 @@ function buildCSS(style = "nova", scope = ":root") {
     `height:1px;background:${c("border")};`,
   );
   rules.push(
-    `@media(prefers-reduced-motion:reduce){${S} :is(.btn,.input,.textarea,.select,.checkbox,.radio,.toggle,.toggle::before,.tab){transition:none;}}`,
+    "@media(prefers-reduced-motion:reduce){& :is(.btn,.input,.textarea,.select,.checkbox,.radio,.toggle,.toggle::before,.tab){transition:none;}}",
   );
-  return rules.join("\n");
+  return `${S} {\n${rules.join("\n")}\n}`;
 }
 
 export const ADAPTER = { buildCSS, profiles: PROFILES };

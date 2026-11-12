@@ -67,7 +67,10 @@ if (presetFormatHash !== previousPresetHash)
     "Upstream preset format changed. Review src/presets.ts before updating the reviewed presetFormatHash.",
   );
 const styleHashes: Record<string, string> = {};
-const componentStyles: Record<string, string> = {};
+const componentStyles: Record<
+  string,
+  Awaited<ReturnType<typeof compileComponents>>
+> = {};
 const componentRules: Record<string, string[]> = {};
 const referenceStyles: Record<string, string> = {};
 for (const name of Object.keys(profiles)) {

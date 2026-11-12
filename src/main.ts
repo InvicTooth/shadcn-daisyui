@@ -239,6 +239,10 @@ function apply(record = true) {
     controllers: false,
   });
   $("live-theme").textContent = activeCSS;
+  // Chart and menu showcase surfaces are not exported daisyUI theme roles.
+  const previewTokens = sourceTokens(state, state.mode);
+  for (const name of [...DATA.chartTokenNames, "sidebar"])
+    $("preview-frame").style.setProperty(`--sc-${name}`, previewTokens[name]);
   $("preview-frame").dataset.theme =
     name + (state.mode === "dark" ? "-dark" : "");
   $("preview-frame").dir = state.rtl ? "rtl" : "ltr";

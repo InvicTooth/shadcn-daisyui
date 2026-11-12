@@ -1,10 +1,7 @@
 import styles from "./data/component-styles.json";
 
 export function componentCSS(style: string, scope: string) {
-  const geometry = (styles as Record<string, string>)[style].replaceAll(
-    ".theme-scope",
-    scope,
-  );
+  const geometry = styles[style as keyof typeof styles];
   const rules: [string | string[], string][] = [
     [
       ".collapse",
@@ -19,11 +16,11 @@ export function componentCSS(style: string, scope: string) {
     [".alert", "border-color:var(--sc-border);box-shadow:none;"],
     [
       ".range",
-      "--range-bg:var(--sc-muted);--range-fill:1;--range-thumb:var(--sc-background);--range-thumb-size:.875rem;--range-track-size:.25rem;color:var(--sc-primary);width:100%;",
+      "--range-bg:var(--color-base-200);--range-fill:1;--range-thumb:var(--color-base-100);--range-thumb-size:.875rem;--range-track-size:.25rem;color:var(--color-primary);width:100%;",
     ],
     [
       ".range::-moz-range-thumb",
-      "border:1px solid var(--sc-ring);border-radius:100%;background:var(--sc-background);width:.75rem;height:.75rem;",
+      "border:1px solid var(--sc-ring);border-radius:100%;background:var(--color-base-100);width:.75rem;height:.75rem;",
     ],
     [
       ".modal-box",
@@ -35,7 +32,7 @@ export function componentCSS(style: string, scope: string) {
     ],
     [
       ".drawer-side > :not(.drawer-overlay)",
-      "background:var(--sc-background);color:var(--sc-foreground);border-inline-end:1px solid var(--sc-border);",
+      "background:var(--color-base-100);color:var(--color-base-content);border-inline-end:1px solid var(--sc-border);",
     ],
     [
       ".otp > span",
@@ -60,14 +57,14 @@ export function componentCSS(style: string, scope: string) {
     ],
     [
       ".tooltip::before",
-      "background:var(--sc-foreground);color:var(--sc-background);",
+      "background:var(--color-base-content);color:var(--color-base-100);",
     ],
-    [".skeleton", "background:var(--sc-muted);"],
+    [".skeleton", "background:var(--color-base-200);"],
     [".list .list-row", "border-color:transparent;"],
     [".join .btn", "border-radius:0;"],
     [
       ".join input.btn:checked",
-      "background:var(--sc-accent);color:var(--sc-accent-foreground);border-color:var(--sc-border);",
+      "background:var(--color-accent);color:var(--color-accent-content);border-color:var(--sc-border);",
     ],
     [
       ".join .btn:first-child",
@@ -85,9 +82,12 @@ export function componentCSS(style: string, scope: string) {
     ],
     [
       ".select option:is(:checked,:hover,:focus)",
-      "background:var(--sc-accent);color:var(--sc-accent-foreground);",
+      "background:var(--color-accent);color:var(--color-accent-content);",
     ],
-    [".file-input", "min-height:0;color:var(--sc-foreground);font-weight:400;"],
+    [
+      ".file-input",
+      "min-height:0;color:var(--color-base-content);font-weight:400;",
+    ],
     [
       ".file-input::file-selector-button",
       "background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;",
@@ -97,11 +97,11 @@ export function componentCSS(style: string, scope: string) {
     [".validator:user-valid", "border-color:var(--color-success);"],
     [
       ".chat-bubble",
-      "min-height:0;max-width:100%;background:var(--sc-secondary);color:var(--sc-secondary-foreground);",
+      "min-height:0;max-width:100%;background:var(--color-secondary);color:var(--color-secondary-content);",
     ],
     [
       ".mockup-code",
-      "background:var(--sc-muted);color:var(--sc-foreground);border:1px solid var(--sc-border);",
+      "background:var(--color-base-200);color:var(--color-base-content);border:1px solid var(--sc-border);",
     ],
     [
       ".timeline-box",
@@ -118,14 +118,14 @@ export function componentCSS(style: string, scope: string) {
     ],
     [
       ".dock > :is(.dock-active,[aria-current=page])",
-      "color:var(--sc-primary);",
+      "color:var(--color-primary);",
     ],
-    [".link", "color:var(--sc-foreground);text-underline-offset:4px;"],
+    [".link", "color:var(--color-base-content);text-underline-offset:4px;"],
     [
       ".link:focus-visible",
       "outline:2px solid var(--sc-ring);outline-offset:3px;",
     ],
-    [".tab-content", "color:var(--sc-foreground);"],
+    [".tab-content", "color:var(--color-base-content);"],
     [".divider", "height:auto;min-height:1px;"],
   ];
   // daisyUI-only semantic variants keep their meaning after the source adapters.
@@ -265,15 +265,16 @@ export function componentCSS(style: string, scope: string) {
     ],
   );
   return (
-    geometry +
-    "\n" +
+    geometry.globals +
+    `\n${scope} {\n${geometry.rules}\n}\n` +
+    `\n${scope} {\n` +
     rules
       .filter(([, body]) => body)
       .map(
         ([selector, body]) =>
-          `${(Array.isArray(selector) ? selector : [selector]).map((part) => `${scope} ${part}`).join(",")}{${body}}`,
+          `${(Array.isArray(selector) ? selector : [selector]).map((part) => `& ${part}`).join(",")}{${body}}`,
       )
       .join("\n") +
-    `\n@supports(appearance:base-select){${scope} .select,${scope} .select::picker(select){appearance:base-select;}}`
+    "\n@supports(appearance:base-select){& .select,& .select::picker(select){appearance:base-select;}}\n}"
   );
 }
