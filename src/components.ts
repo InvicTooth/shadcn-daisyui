@@ -16,7 +16,7 @@ export function componentCSS(style: string, scope: string) {
     [".alert", "border-color:var(--sc-border);box-shadow:none;"],
     [
       ".range",
-      "--range-bg:var(--color-base-200);--range-fill:1;--range-thumb:var(--color-base-100);--range-thumb-size:.875rem;--range-track-size:.25rem;color:var(--color-primary);width:100%;",
+      "--range-bg:var(--color-base-200);--range-thumb:var(--color-base-100);--range-thumb-size:.875rem;color:var(--color-primary);width:100%;",
     ],
     [
       ".range::-moz-range-thumb",
@@ -34,10 +34,7 @@ export function componentCSS(style: string, scope: string) {
       ".drawer-side > :not(.drawer-overlay)",
       "background:var(--color-base-100);color:var(--color-base-content);border-inline-end:1px solid var(--sc-border);",
     ],
-    [
-      ".otp > span",
-      "inline-size:var(--otp-w);block-size:var(--otp-size);transition-property:color,background-color,border-color,outline-color,box-shadow;",
-    ],
+    [".otp > span", "inline-size:var(--otp-w);block-size:var(--otp-size);"],
     [
       ".otp",
       "--otp-size:calc(var(--size-field) * 10);--otp-ch:calc(var(--size-field) * 5);--otp-gap:.25rem;font-size:min(1.25rem,calc(var(--otp-size) * .6));",
@@ -61,18 +58,13 @@ export function componentCSS(style: string, scope: string) {
     ],
     [".skeleton", "background:var(--color-base-200);"],
     [".list .list-row", "border-color:transparent;"],
-    [".join .btn", "border-radius:0;"],
+    [
+      ".join .btn",
+      "border-start-start-radius:var(--join-ss,0);border-start-end-radius:var(--join-se,0);border-end-start-radius:var(--join-es,0);border-end-end-radius:var(--join-ee,0);",
+    ],
     [
       ".join input.btn:checked",
       "background:var(--color-accent);color:var(--color-accent-content);border-color:var(--sc-border);",
-    ],
-    [
-      ".join .btn:first-child",
-      "border-start-start-radius:var(--radius-field);border-end-start-radius:var(--radius-field);",
-    ],
-    [
-      ".join .btn:last-child",
-      "border-start-end-radius:var(--radius-field);border-end-end-radius:var(--radius-field);",
     ],
     [".breadcrumbs", "font-size:.875rem;color:var(--sc-muted-foreground);"],
     [".avatar.avatar-placeholder > div", "display:grid;place-items:center;"],
@@ -275,6 +267,14 @@ export function componentCSS(style: string, scope: string) {
           `${(Array.isArray(selector) ? selector : [selector]).map((part) => `& ${part}`).join(",")}{${body}}`,
       )
       .join("\n") +
-    "\n@supports(appearance:base-select){& .select,& .select::picker(select){appearance:base-select;}}\n}"
+    "\n@supports(appearance:base-select){& .select,& .select::picker(select){appearance:base-select;}}\n" +
+    // Shadow-only source focus rings disappear in forced colors. Use system outlines.
+    `@media(forced-colors:active){
+& :is(.btn,.input,.textarea,.select,.file-input,.checkbox,.radio,.toggle):focus-visible,& .tabs>.tab:focus-visible,& .menu li>:is(a,button,summary):focus-visible{outline:2px solid Highlight;outline-offset:2px;box-shadow:none;}
+& .btn:is(:disabled,.btn-disabled,[aria-disabled="true"]),& .menu li>:is(a,button,summary):is(:disabled,[aria-disabled="true"]){color:GrayText;border-color:GrayText;}
+& :is(.checkbox,.radio,.toggle){border:1px solid CanvasText;}
+& .toggle{--ad-toggle-border:1px;}
+& .checkbox::before,& .radio::before,& .toggle::before,& .toggle:checked::before,& .toggle:has(:checked)::before{forced-color-adjust:none;background-color:CanvasText;outline-color:CanvasText;}
+}\n}`
   );
 }

@@ -26,7 +26,14 @@ export async function compileComponents(source: string) {
               !/^(?:font-sans|font-mono|font-serif)$/.test(utility) &&
               !/data-|group-/.test(utility),
           )
-          .map((utility) => utility.replace(colorRole, "source-$1"));
+          .map((utility) => utility.replace(colorRole, "source-$1"))
+          .map((utility) =>
+            /(?:^|:)(?:transition(?:-|$)|duration-|delay-|ease-|animate-)/.test(
+              utility,
+            )
+              ? `motion-safe:${utility}`
+              : utility,
+          );
         return `@apply ${supported.join(" ")};`;
       })
       .replaceAll("var(--radius-", "var(--ad-radius-");

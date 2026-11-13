@@ -51,7 +51,7 @@ test("mapped component geometry and colors match independent upstream CSS", asyn
       const original = await referenceCSS(style);
       for (const mode of ["light", "dark"] as const) {
         await external.setContent(
-          `<!doctype html><html data-theme="test"><head><style>${base}\n${adapted}\n${original}\nbody{font-family:Arial,sans-serif;padding:20px}section{padding:12px;min-width:240px}section[data-source]{color:var(--foreground)}button,input,textarea{transition:none!important} .reference-case{display:grid;grid-template-columns:1fr 1fr;gap:30px}</style></head><body>${referenceCases.map((c, i) => `<div class="reference-case"><section data-source="${i}" class="style-${style} ${mode === "dark" ? "dark" : ""}" style="${referenceTokens(style, mode)}">${referenceHTML(c.source)}</section><section data-adapted="${i}" data-theme="neutral-blue${mode === "dark" ? "-dark" : ""}">${c.adapted}</section></div>`).join("")}</body></html>`,
+          `<!doctype html><html data-theme="test"><head><style>${base}\n${adapted}\n${original}\nbody{font-family:Arial,sans-serif;padding:20px}section{padding:12px;min-width:240px}section[data-source]{color:var(--foreground)}section *,section *::before,section *::after{transition:none!important} .reference-case{display:grid;grid-template-columns:1fr 1fr;gap:30px}</style></head><body>${referenceCases.map((c, i) => `<div class="reference-case"><section data-source="${i}" class="style-${style} ${mode === "dark" ? "dark" : ""}" style="${referenceTokens(style, mode)}">${referenceHTML(c.source)}</section><section data-adapted="${i}" data-theme="neutral-blue${mode === "dark" ? "-dark" : ""}">${c.adapted}</section></div>`).join("")}</body></html>`,
         );
         for (const [cIndex, c] of referenceCases.entries()) {
           const child =
@@ -228,9 +228,12 @@ test("native preview cards cover the pinned source and all examples survive tran
   await page.locator('[data-component="swap"] .swap').click();
   await expect(page.locator('[data-component="swap"] input')).toBeChecked();
   await expect(page.locator('[data-component="swap"] .swap-on')).toBeVisible();
-  await page.locator('[data-component="megamenu"] [popovertarget]').click();
+  await page
+    .locator('[data-component="megamenu"] [popovertarget]')
+    .first()
+    .click();
   await expect(
-    page.locator('[data-component="megamenu"] [popover]'),
+    page.locator('[data-component="megamenu"] [popover]').first(),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator('[data-component="theme-controller"] input').check();

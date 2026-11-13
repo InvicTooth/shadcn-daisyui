@@ -289,7 +289,7 @@ export function build(
   for (const mode of ["light", "dark"] as const) {
     const theme = mode === "light" ? name : `${name}-dark`;
     if (format === "plugin") {
-      out += `@plugin "daisyui/theme" {\n  name: "${theme}";\n  default: ${mode === "light" && defaultTheme};\n  prefersdark: ${mode === "dark" && defaultTheme};\n  color-scheme: ${mode};\n${declarations(modeTokens[mode])}\n}\n\n`;
+      out += `@plugin "daisyui/theme" {\n  name: "${theme}";\n  default: ${mode === "light" && defaultTheme};\n  prefersdark: ${mode === "dark" && defaultTheme};\n  themecontroller: ${controllers};\n  color-scheme: ${mode};\n${declarations(modeTokens[mode])}\n}\n\n`;
     } else
       out += `${mode === "light" && defaultTheme ? ":root:not([data-theme]),\n" : ""}[data-theme="${theme}"]${controllers ? `,\n${controllerSelector(theme)}` : ""} {\n  color-scheme: ${mode};\n${declarations(modeTokens[mode])}\n}\n\n`;
   }

@@ -99,7 +99,7 @@ export const additionalDemos: Demo[] = [
     id: "megamenu",
     compact: true,
     components: ["megamenu"],
-    html: `<nav class="megamenu" aria-label="Workspace" data-i18n-aria-label="demo.workspace"><span class="megamenu-active"></span><button type="button" popovertarget="__ID__-products">${text("demo.workspace")}</button><div id="__ID__-products" popover><ul class="menu"><li><button type="button">${text("preview.overview")}</button></li><li><button type="button">${text("preview.profile")}</button></li></ul></div></nav>`,
+    html: `<nav class="megamenu flex-wrap" aria-label="Workspace" data-i18n-aria-label="demo.workspace"><span class="megamenu-active"></span><a href="#__ID__-products">${text("preview.overview")}</a><button type="button" popovertarget="__ID__-products">${text("demo.workspace")}</button><div id="__ID__-products" popover><ul class="menu"><li><button type="button">${text("preview.overview")}</button></li><li><button type="button">${text("preview.profile")}</button></li></ul></div><button type="button">${text("action.settings")}</button><button type="button" popovertarget="__ID__-activity">${text("preview.activity")}</button><div id="__ID__-activity" popover><ul class="menu"><li><button type="button">${text("preview.transactions")}</button></li></ul></div></nav>`,
   },
   {
     id: "mockup",

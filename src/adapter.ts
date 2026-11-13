@@ -20,6 +20,8 @@ const mix = (name: string, alpha: number) =>
 const ld = (light: string, dark: string) =>
   light === dark ? light : `light-dark(${light},${dark})`;
 const focusSelector = ":is(:focus,:focus-visible,:focus-within)";
+const activeTab =
+  ':is(.tab-active,[aria-selected="true"],[aria-current]:not([aria-current="false"],[aria-current=""]),:checked,label:has(:checked))';
 
 function buildCSS(style = "nova", scope = ":root") {
   const key = String(style)
@@ -197,14 +199,6 @@ function buildCSS(style = "nova", scope = ":root") {
   add(".btn.btn-circle", "border-radius:9999px;");
   add([".btn.btn-block", ".btn.w-full"], "width:100%;");
   add(".btn.btn-wide", "width:100%;max-width:16rem;");
-  add(
-    ".join > .btn:not(:first-child)",
-    "border-start-start-radius:0;border-end-start-radius:0;",
-  );
-  add(
-    ".join > .btn:not(:last-child)",
-    "border-start-end-radius:0;border-end-end-radius:0;",
-  );
 
   /* Inputs: independent input/border/ring roles; no foreground/20 fallback. */
   add(
@@ -520,7 +514,7 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(".tabs > .tab:hover", `color:${c("foreground")};`);
   add(
-    '.tabs > .tab:is(.tab-active,[aria-selected="true"],:checked)',
+    `.tabs > .tab${activeTab}`,
     `background:${ld(c("background"), mix("input", 0.3))};border-color:${ld("transparent", c("input"))};color:${c("foreground")};box-shadow:${p.tabActiveShadow ? SHADOW.sm : ZERO};`,
   );
   add(
@@ -546,7 +540,7 @@ function buildCSS(style = "nova", scope = ":root") {
   // The adapter owns the underline; suppress daisyUI's second underline.
   add(".tabs.tabs-border > .tab::before", "content:none;");
   add(
-    '.tabs.tabs-border > .tab:is(.tab-active,[aria-selected="true"],:checked)',
+    `.tabs.tabs-border > .tab${activeTab}`,
     `background:transparent;border-color:transparent;border-bottom-color:${c("foreground")};border-bottom-width:2px;box-shadow:none;`,
   );
   // Native radio tabs place their panels inside the same flex container.
@@ -572,6 +566,7 @@ function buildCSS(style = "nova", scope = ":root") {
     `display:block;font-weight:500;color:${c("muted-foreground")};${geometry("dropdown-menu-label")}`,
   );
   add('.menu [aria-disabled="true"]', "pointer-events:none;opacity:.5;");
+  add(".menu.menu-paged details[open] > summary", "font-size:0;");
   add(
     ".menu hr",
     `height:1px;border:0;background:${c("border")};margin:.25rem -.25rem;`,
@@ -617,7 +612,7 @@ function buildCSS(style = "nova", scope = ":root") {
     `height:1px;background:${c("border")};`,
   );
   rules.push(
-    "@media(prefers-reduced-motion:reduce){& :is(.btn,.input,.textarea,.select,.checkbox,.radio,.toggle,.toggle::before,.tab){transition:none;}}",
+    "@media(prefers-reduced-motion:reduce){& :is(.btn,.input,.textarea,.select,.checkbox,.radio,.toggle,.tab){transition:none;}& .checkbox::before,& .radio::before,& .toggle::before{transition:none;}}",
   );
   return `${S} {\n${rules.join("\n")}\n}`;
 }

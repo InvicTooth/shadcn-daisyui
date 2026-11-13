@@ -21,6 +21,7 @@
   "action.redo": "다시 실행",
   "action.reset": "초기화",
   "action.backToPalette": "팔레트로 돌아가기",
+  "action.back": "뒤로",
   "action.copyCSS": "CSS 복사",
   "action.saveCSS": ".css 저장",
   "action.copyHTML": "HTML 복사",

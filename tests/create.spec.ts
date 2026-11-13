@@ -347,6 +347,7 @@ test("Countdown, OTP and Stack retain their rendered geometry during interaction
     expect((await countdown.boundingBox())?.width).toBeCloseTo(width, 1);
   }
   const otp = page.locator('[data-component="input-group"] .otp');
+  await expect(otp).toHaveCSS("cursor", "text");
   for (const style of [
     "nova",
     "vega",
@@ -362,6 +363,18 @@ test("Countdown, OTP and Stack retain their rendered geometry during interaction
     await otp.click();
     await page.keyboard.type("123456");
     await expect(otp.locator("input")).toHaveValue("123456");
+    const trailingGap = await otp.evaluate((element) => {
+      const last = element.querySelector("span:last-of-type");
+      if (!last) throw new Error("Missing last OTP cell");
+      return Math.abs(
+        element.getBoundingClientRect().right -
+          last.getBoundingClientRect().right,
+      );
+    });
+    expect(
+      trailingGap,
+      `${style} OTP width must exclude the trailing gap`,
+    ).toBeLessThan(0.5);
     const offsets = await otp.evaluate((element) => {
       const input = element.querySelector("input");
       if (!input) throw new Error("Missing OTP input");

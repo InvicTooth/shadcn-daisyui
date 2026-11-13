@@ -81,6 +81,18 @@ test("normalizes stored options and forces square styles to zero radius", () => 
   );
 });
 
+test("disabling theme controllers also disables native plugin selectors", async () => {
+  const result = await compile(
+    '@import "tailwindcss";@plugin "daisyui"{themes:false;}' +
+      build({}, "plugin", { controllers: false, defaultTheme: false }),
+    { base: process.cwd(), onDependency: () => {} },
+  );
+  const css = result.build(["btn", "theme-controller"]);
+  expect(css).not.toContain(":has(input.theme-controller");
+  expect(css).not.toContain("themecontroller:");
+  expect(css).toContain('[data-theme="neutral"]');
+});
+
 for (const style of Object.keys(ADAPTER.profiles))
   test(`${style}: exported Tailwind theme compiles with installed daisyUI`, async () => {
     const result = await compile(

@@ -35,7 +35,7 @@ export const componentMap: Record<string, string> = {
   "input-otp-slot": ".otp > span",
   kbd: ".kbd",
   "navigation-menu-trigger": ".navbar .btn",
-  "navigation-menu-link": ".megamenu [popovertarget]",
+  "navigation-menu-link": ".megamenu > :is(a,button)",
   "navigation-menu-popup": ".megamenu > [popover]",
   "popover-content": ".dropdown-content:not(.menu)",
   "select-content": ".select::picker(select)",

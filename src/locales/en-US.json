@@ -21,6 +21,7 @@
   "action.redo": "Redo",
   "action.reset": "Reset",
   "action.backToPalette": "Back to palette",
+  "action.back": "Back",
   "action.copyCSS": "Copy CSS",
   "action.saveCSS": "Save .css",
   "action.copyHTML": "Copy HTML",
