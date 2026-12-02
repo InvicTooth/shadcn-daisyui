@@ -4,6 +4,7 @@ import { t } from "./locales";
 
 export function guideHTML(state: ThemeConfig) {
   const name = themeName(state);
+  const direction = state.rtl ? ' dir="rtl"' : "";
   const heading = (text: string) => `<h3>${esc(text)}</h3>`;
   const paragraph = (text: string) => `<p>${esc(text)}</p>`;
   const code = (text: string) => `<pre>${esc(text)}</pre>`;
@@ -15,7 +16,7 @@ export function guideHTML(state: ThemeConfig) {
     ) +
     heading(t("guide.selectTitle")) +
     code(
-      `<html data-theme="${name}">\n  <button class="btn btn-primary btn-sm">${t("action.save")}</button>\n  <input class="input" placeholder="${t("guide.sampleEmail")}" />\n</html>\n\n<!-- ${t({ key: "guide.darkComment", values: { name } })} -->`,
+      `<html data-theme="${name}"${direction}>\n  <button class="btn btn-primary btn-sm">${t("action.save")}</button>\n  <input class="input" placeholder="${t("guide.sampleEmail")}" />\n</html>\n\n<!-- ${t({ key: "guide.darkComment", values: { name } })} -->`,
     ) +
     paragraph(t("guide.selectText")) +
     heading(t("guide.cardTitle")) +

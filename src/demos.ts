@@ -66,7 +66,7 @@ export const demos: Demo[] = [
   {
     id: "avatar",
     components: ["avatar", "list"],
-    html: `<ul class="list"><li class="list-row"><div class="avatar avatar-placeholder"><div>JD</div></div><div><strong>Jamie Davis</strong><p class="text-muted-foreground">jamie@example.com</p></div><span class="badge badge-secondary"><span data-i18n="demo.owner">Owner</span></span></li><li class="list-row"><div class="avatar avatar-placeholder"><div>AK</div></div><div><strong>Alex Kim</strong><p class="text-muted-foreground">alex@example.com</p></div></li></ul>`,
+    html: `<ul class="list"><li class="list-row"><div class="avatar avatar-placeholder avatar-online" role="img" aria-label="Online" data-i18n-aria-label="gallery.online"><div>JD</div></div><div><strong>Jamie Davis</strong><p class="text-muted-foreground">jamie@example.com</p></div><span class="badge badge-secondary"><span data-i18n="demo.owner">Owner</span></span></li><li class="list-row"><div class="avatar avatar-placeholder avatar-offline" role="img" aria-label="Offline" data-i18n-aria-label="gallery.offline"><div>AK</div></div><div><strong>Alex Kim</strong><p class="text-muted-foreground">alex@example.com</p></div></li></ul>`,
   },
   {
     id: "input-group",

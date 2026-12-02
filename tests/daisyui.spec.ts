@@ -215,5 +215,57 @@ test("mixed megamenu items and paged menus work at desktop and mobile widths", a
     await expect(
       menu.getByRole("button", { name: "Overview", exact: true }),
     ).toBeVisible();
+
+    if (!(await page.locator("#config-panel").isVisible()))
+      await page.locator("#settings-toggle").click();
+    await page.locator("#rtl-option").check();
+    await expect(mega).toHaveCSS("direction", "rtl");
+    const item = triggers.last();
+    await item.hover();
+    const indicator = mega.locator(".megamenu-active");
+    await expect
+      .poll(async () => {
+        const [highlight, target] = await Promise.all([
+          indicator.boundingBox(),
+          item.boundingBox(),
+        ]);
+        if (!highlight || !target) return Infinity;
+        return Math.max(
+          Math.abs(highlight.x - target.x),
+          Math.abs(highlight.width - target.width),
+        );
+      })
+      .toBeLessThan(1);
+
+    await page.locator("#get-code").click();
+    await expect(page.locator("#export-code")).toHaveValue(
+      /<html data-theme="[^"]+" dir="rtl">/,
+    );
+    await page.locator('[data-code="guide"]').click();
+    await expect(page.locator("#guide-content pre").nth(1)).toContainText(
+      'dir="rtl"',
+    );
   }
+});
+
+test("avatar status dots and radial progress keep their colors in print", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#tab-components").click();
+  await page.emulateMedia({ media: "print" });
+  const gallery = page.locator("#panel-components");
+  for (const status of ["online", "offline"]) {
+    const dot = gallery.locator(`.avatar-${status}`);
+    await expect(dot).toBeVisible();
+    const paint = await dot.evaluate((avatar) => {
+      const dotStyle = getComputedStyle(avatar, "::before");
+      return [dotStyle.content, dotStyle.printColorAdjust];
+    });
+    expect(paint).toEqual(['""', "exact"]);
+  }
+  await expect(gallery.locator(".radial-progress")).toHaveCSS(
+    "print-color-adjust",
+    "exact",
+  );
 });

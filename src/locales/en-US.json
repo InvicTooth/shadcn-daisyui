@@ -437,6 +437,8 @@
   "component.theme-controller": "Theme controller",
   "gallery.chatQuestion": "Ready to share the theme?",
   "gallery.chatAnswer": "The CSS is ready.",
+  "gallery.online": "Online",
+  "gallery.offline": "Offline",
   "gallery.compare": "Compare before and after",
   "gallery.before": "Before",
   "gallery.after": "After",
