@@ -3,11 +3,12 @@ import "./style.css";
 import { devDependencies } from "../package.json";
 import { initCards } from "./cards";
 import { initCompositions } from "./compositions";
-import { demoCard, demoHTML, demos, initDemos } from "./demos";
+import { demoCard, demos, exportDemoHTML, initDemos } from "./demos";
 import {
   build,
   config,
   DATA,
+  hasFixedRadius,
   parseImport,
   pick,
   radius,
@@ -25,7 +26,7 @@ import {
   type MessageKey,
   type TextMessage,
 } from "./locales/messages";
-import { decodePreset, encodePreset } from "./presets";
+import { decodePreset, encodePreset, MAX_PRESET_BYTES } from "./presets";
 
 const SAFE_NAME = /^[a-z][a-z0-9-]{0,47}$/;
 const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => {
@@ -146,9 +147,9 @@ function syncControls() {
     key: "control.baseOption",
     values: { color: colorTitle(state.baseColor) },
   });
-  $<HTMLSelectElement>("radius-select").disabled = ["lyra", "sera"].includes(
-    state.style,
-  );
+  const radiusSelect = $<HTMLSelectElement>("radius-select");
+  radiusSelect.disabled = hasFixedRadius(state.style);
+  if (radiusSelect.disabled) radiusSelect.value = "none";
   $("theme-name").value = state.name;
   $("theme-name").placeholder = themeName({ ...state, name: "" });
   $("name-hint").textContent = `data-theme="${themeName(state)}"`;
@@ -246,12 +247,10 @@ function apply(record = true) {
   $("preview-frame").dataset.theme =
     name + (state.mode === "dark" ? "-dark" : "");
   $("preview-frame").dir = state.rtl ? "rtl" : "ltr";
-  $("panel-cards").hidden = state.view !== "cards" || state.preview !== "01";
   document.documentElement.dataset.uiMode = state.mode;
   renderSummary();
   setView(state.view);
   if ($<HTMLDialogElement>("code-dialog").open) renderCode();
-  persist();
 }
 function renderSummary() {
   $("preset-description").textContent =
@@ -351,21 +350,16 @@ function renderCode() {
     return;
   }
   if (codeFormat === "components") {
-    $("export-code").value = demoHTML(
+    $("export-code").value = exportDemoHTML(
       demos.find((d) => d.id === $("component-select-export").value)!,
-      "sample",
-      true,
+      themeName(state),
     );
-    if ($("component-select-export").value === "theme-controller")
-      $("export-code").value = $("export-code").value.replace(
-        'value="dark"',
-        `value="${themeName(state)}-dark"`,
-      );
     $("code-count").textContent = "daisyUI HTML";
     $("export-note").textContent = t("export.snippetNote");
     return;
   }
-  const css = build(state, codeFormat, codeOptions());
+  const options = codeOptions();
+  const css = build(state, codeFormat, options);
   $("export-code").value = css;
   $("code-count").textContent = t({
     key: "export.count",
@@ -374,8 +368,10 @@ function renderCode() {
       style: TITLES[state.style],
     },
   });
+  const note =
+    codeFormat === "plugin" ? "export.pluginNote" : "export.plainNote";
   $("export-note").textContent = t(
-    codeFormat === "plugin" ? "export.pluginNote" : "export.plainNote",
+    options.themeOnly ? "export.variablesNote" : note,
   );
 }
 function openCode() {
@@ -418,14 +414,8 @@ function shuffle() {
   if (unlocked("theme")) state.theme = pick(["base", ...DATA.accentNames]);
   if (unlocked("radius"))
     state.radius = pick(DATA.radiusOptions.map((x) => x.name));
-  if (unlocked("menuAccent")) state.menuAccent = pick(["subtle", "bold"]);
-  if (unlocked("menuColor"))
-    state.menuColor = pick([
-      "default",
-      "inverted",
-      "default-translucent",
-      "inverted-translucent",
-    ]);
+  if (unlocked("menuAccent")) state.menuAccent = pick(DATA.preset.menuAccents);
+  if (unlocked("menuColor")) state.menuColor = pick(DATA.preset.menuColors);
   state.custom = null;
   apply();
   toast("notice.shuffled");
@@ -511,7 +501,7 @@ function init() {
   $("preset-file").addEventListener("change", async () => {
     const file = $("preset-file").files?.[0];
     if (!file) return;
-    if (file.size > 250000) {
+    if (file.size > MAX_PRESET_BYTES) {
       presetError = { key: "error.presetSize" };
       $("preset-error").textContent = t(presetError);
       return;

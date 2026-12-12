@@ -972,24 +972,12 @@ html[data-ui-mode="dark"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
 }
-.component-grid [data-component="buttons"] .demo-content > .sample-row {
+.component-grid [data-component="buttons"] .demo-content > :last-child {
   grid-column: 1 / -1;
 }
 .demo-section .countdown > * {
   /* Keep digit strips clipped inside Chromium's multicolumn fragments. */
   overflow: hidden;
-}
-.preview-frame .component-grid .sample-section {
-  gap: 8px;
-}
-.preview-frame .component-grid .sample-row {
-  gap: 6px;
-}
-.preview-frame .component-grid .size-sample {
-  gap: 4px;
-}
-.preview-frame .component-grid .tab-panel {
-  padding-block-start: 0;
 }
 .demo-section:has(.fab:focus-within) {
   position: relative;
@@ -1045,28 +1033,6 @@ html[data-ui-mode="dark"] {
   align-items: center;
   gap: 9px;
 }
-.preview-frame .sample-section {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-.preview-frame .sample-label {
-  font-size: 10px;
-  color: var(--sc-muted-foreground);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.preview-frame .size-sample {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-.preview-frame .size-sample code {
-  font-family: monospace;
-  font-size: 9px;
-  color: var(--sc-muted-foreground);
-}
 .preview-frame .status-message {
   font-size: 12px;
   color: var(--sc-muted-foreground);
@@ -1085,12 +1051,6 @@ html[data-ui-mode="dark"] {
 }
 .preview-frame .badge {
   white-space: nowrap;
-}
-.preview-frame .tab-panel {
-  padding-top: 15px;
-  font-size: 12px;
-  color: var(--sc-muted-foreground);
-  line-height: 1.7;
 }
 .preview-frame .tokens-header {
   display: flex;

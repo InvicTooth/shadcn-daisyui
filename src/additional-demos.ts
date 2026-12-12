@@ -87,13 +87,13 @@ export const additionalDemos: Demo[] = [
     id: "link",
     compact: true,
     components: ["link"],
-    html: `<div class="sample-row"><button type="button" class="link">${text("preview.profile")}</button><button type="button" class="link link-primary">${text("action.settings")}</button><button type="button" class="link link-hover">${text("preview.activity")}</button></div>`,
+    html: `<div class="flex flex-wrap items-center gap-1.5"><button type="button" class="link">${text("preview.profile")}</button><button type="button" class="link link-primary">${text("action.settings")}</button><button type="button" class="link link-hover">${text("preview.activity")}</button></div>`,
   },
   {
     id: "mask",
     compact: true,
     components: ["mask"],
-    html: `<div class="sample-row"><div class="mask mask-squircle bg-primary text-primary-content grid size-16 place-items-center">JD</div><div class="mask mask-hexagon bg-secondary text-secondary-content grid size-16 place-items-center">AK</div></div>`,
+    html: `<div class="flex flex-wrap items-center gap-1.5"><div class="mask mask-squircle bg-primary text-primary-content grid size-16 place-items-center">JD</div><div class="mask mask-hexagon bg-secondary text-secondary-content grid size-16 place-items-center">AK</div></div>`,
   },
   {
     id: "megamenu",
@@ -132,7 +132,7 @@ export const additionalDemos: Demo[] = [
     id: "status",
     compact: true,
     components: ["status"],
-    html: `<div class="sample-row"><span class="status status-primary" aria-label="Primary" data-i18n-aria-label="preview.primary"></span><span class="status status-success" aria-label="Paid" data-i18n-aria-label="demo.paid"></span><span class="status status-warning" aria-label="Pending" data-i18n-aria-label="demo.pending"></span><span class="status status-error" aria-label="Invalid state" data-i18n-aria-label="preview.invalidState"></span></div>`,
+    html: `<div class="flex flex-wrap items-center gap-1.5"><span class="status status-primary" aria-label="Primary" data-i18n-aria-label="preview.primary"></span><span class="status status-success" aria-label="Paid" data-i18n-aria-label="demo.paid"></span><span class="status status-warning" aria-label="Pending" data-i18n-aria-label="demo.pending"></span><span class="status status-error" aria-label="Invalid state" data-i18n-aria-label="preview.invalidState"></span></div>`,
   },
   {
     id: "steps",
@@ -165,6 +165,6 @@ export const additionalDemos: Demo[] = [
     id: "theme-controller",
     compact: true,
     components: ["theme-controller"],
-    html: `<label class="row"><input class="toggle theme-controller" type="checkbox" value="dark"/><span>${text("a11y.darkTitle")}</span></label>`,
+    html: `<label class="flex items-center gap-2"><input class="toggle theme-controller" type="checkbox" value="dark"/><span>${text("a11y.darkTitle")}</span></label>`,
   },
 ];

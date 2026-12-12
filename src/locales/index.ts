@@ -102,14 +102,9 @@ function values(element: HTMLElement): Message["values"] {
     ? JSON.parse(element.dataset.i18nValues)
     : undefined;
 }
-export function translatedHTML(markup: string, exporting = false) {
+export function translatedHTML(markup: string) {
   const template = document.createElement("template");
   template.innerHTML = markup;
   translateDOM(template.content);
-  if (exporting)
-    for (const element of template.content.querySelectorAll("*"))
-      for (const attribute of element.getAttributeNames())
-        if (attribute.startsWith("data-i18n"))
-          element.removeAttribute(attribute);
   return template.innerHTML;
 }

@@ -49,6 +49,16 @@ test("presets retain applicable settings and ignore unsupported options", async 
   await page.locator("#preset-input").fill("b0");
   await page.locator("#apply-preset").click();
   await expect(page.locator("#style-select")).toHaveValue("nova");
+  await page.reload();
+  await expect(page.locator("#style-select")).toHaveValue("nova");
+  await page.locator("#reset").click();
+  await expect(page.locator("#style-select")).toHaveValue("rhea");
+  await page.locator("#radius-select").selectOption("large");
+  await page.locator("#style-select").selectOption("lyra");
+  await expect(page.locator("#radius-select")).toBeDisabled();
+  await expect(page.locator("#radius-select")).toHaveValue("none");
+  await page.locator("#style-select").selectOption("rhea");
+  await expect(page.locator("#radius-select")).toHaveValue("large");
 });
 
 test("preview uses daisyUI modal, drawer, input, OTP and radio controls", async ({
@@ -172,6 +182,27 @@ test("menu options, native HTML and theme CSS exports keep the narrowed scope", 
   await expect(page.locator("#export-code")).toHaveValue(/class="otp otp-sm"/);
   await expect(page.locator("#export-code")).not.toHaveValue(
     /input-otp|__ID__/,
+  );
+  for (const id of ["buttons", "menu-sample", "feedback-sample"]) {
+    await page.locator("#component-select-export").selectOption(id);
+    const snippet = await page.locator("#export-code").inputValue();
+    expect(snippet).not.toMatch(/<use\b|data-i18n|class="sample-row"/);
+    const icons = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return [...doc.querySelectorAll("svg")].map((svg) =>
+        Boolean(
+          svg.getAttribute("viewBox") && svg.querySelector("path,circle,rect"),
+        ),
+      );
+    }, snippet);
+    expect(icons.length).toBeGreaterThan(0);
+    expect(icons.every(Boolean)).toBe(true);
+  }
+  await page
+    .locator("#component-select-export")
+    .selectOption("theme-controller");
+  await expect(page.locator("#export-code")).toHaveValue(
+    /value="neutral-dark"/,
   );
 });
 
