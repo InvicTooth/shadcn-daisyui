@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import JSON5 from "json5";
-import profiles from "../src/data/profiles.json";
 import { compileComponents } from "./compile-components";
+import { compileProfile, fingerprint } from "./compile-profile";
 import { componentMap } from "./component-map";
 
 // Parse literal data without executing downloaded TypeScript. Fail on syntax changes.
 function constant(text: string, name: string): unknown {
   const match = new RegExp(
-    `\\bconst ${name}(?:\\s*:[^=]+)?\\s*=\\s*(\\[[\\s\\S]*?\\n\\]|"[^"]*")`,
+    `\\bconst ${name}(?:\\s*:[^=]+)?\\s*=\\s*(\\[[\\s\\S]*?\\](?= as const|\\n)|\\{[\\s\\S]*?\\n\\}|"[^"]*")`,
   ).exec(text);
   if (!match) throw new Error(`Missing literal upstream constant ${name}`);
   return JSON5.parse(match[1]);
@@ -18,15 +18,6 @@ async function get(url: string) {
   });
   if (!response.ok) throw new Error(`${response.status} fetching ${url}`);
   return response.text();
-}
-function fingerprint(css: string) {
-  const supported =
-    /\.cn-(?:button|input|textarea|select|card|badge|checkbox|switch|tabs|label|field|dropdown-menu|separator|radio-group|progress)(?:[-\w]*)\s*\{[^{}]*\}/g;
-  const blocks = css.match(supported);
-  if (!blocks?.length) throw new Error("No supported component rules found");
-  return createHash("sha256")
-    .update(blocks.map((s) => s.replace(/\s+/g, " ").trim()).join("\n"))
-    .digest("hex");
 }
 const current = await Bun.file("src/data/themes.json").json();
 const ref: string =
@@ -67,13 +58,17 @@ if (presetFormatHash !== previousPresetHash)
     "Upstream preset format changed. Review src/presets.ts before updating the reviewed presetFormatHash.",
   );
 const styleHashes: Record<string, string> = {};
+const profiles: Record<
+  string,
+  Awaited<ReturnType<typeof compileProfile>>["profile"]
+> = {};
 const componentStyles: Record<
   string,
   Awaited<ReturnType<typeof compileComponents>>
 > = {};
 const componentRules: Record<string, string[]> = {};
 const referenceStyles: Record<string, string> = {};
-for (const name of Object.keys(profiles)) {
+for (const name of Object.keys(current.styleHashes)) {
   const path = `apps/v4/registry/styles/style-${name}.css`;
   const css = await raw(path);
   referenceStyles[name] = css;
@@ -93,13 +88,21 @@ for (const name of Object.keys(profiles)) {
       `${name} removed mapped rules: ${removed.join(", ")}. Review scripts/component-map.ts before updating componentRules.`,
     );
   const hash = fingerprint(css);
-  const previous =
-    current.styleHashes?.[name] ??
-    fingerprint(await raw(path, current.sourceCommit));
-  if (hash !== previous)
-    throw new Error(
-      `${name} component rules changed. Review ${path} and src/data/profiles.json before updating its reviewed fingerprint. No theme data has been changed.`,
-    );
+  const previous = current.styleHashes[name];
+  const { profile, reviewHash } = await compileProfile(css);
+  if (hash !== previous) {
+    const pinned = await Bun.file(
+      `tests/fixtures/shadcn/style-${name}.css`,
+    ).text();
+    if (
+      fingerprint(pinned) !== previous ||
+      (await compileProfile(pinned)).reviewHash !== reviewHash
+    )
+      throw new Error(
+        `${name} changed outside the generated profile. Review ${path} and src/adapter.ts before updating styleHashes.${name} to ${hash}. No theme data has been changed.`,
+      );
+  }
+  profiles[name] = profile;
   styleHashes[name] = hash;
   componentStyles[name] = await compileComponents(css);
 }
@@ -123,9 +126,26 @@ for (const base of baseColorNames)
 const accentNames = themeNames.filter((name) => !baseColorNames.includes(name));
 const radiusOptions = constant(configText, "RADII");
 const defaultRadius = constant(configText, "DEFAULT_RADIUS_VALUE");
+const { style: defaultStyle } = constant(configText, "DEFAULT_CONFIG") as {
+  style: string;
+};
+if (!Object.hasOwn(profiles, defaultStyle))
+  throw new Error(`Unsupported shadcn default style: ${defaultStyle}`);
+// The wire format keeps historical entries and has its own order.
+const preset = {
+  bases: constant(presetSource, "PRESET_BASES"),
+  styles: constant(presetSource, "PRESET_STYLES"),
+  baseColors: constant(presetSource, "PRESET_BASE_COLORS"),
+  themes: constant(presetSource, "PRESET_THEMES"),
+  radii: constant(presetSource, "PRESET_RADII"),
+  menuAccents: constant(presetSource, "PRESET_MENU_ACCENTS"),
+  menuColors: constant(presetSource, "PRESET_MENU_COLORS"),
+};
 const result = {
   schemaVersion: current.schemaVersion,
   sourceCommit: ref,
+  defaultStyle,
+  preset,
   themeNames,
   baseColorNames,
   accentNames,
@@ -139,6 +159,10 @@ const result = {
   componentRules,
 };
 await Bun.write("src/data/themes.json", `${JSON.stringify(result, null, 2)}\n`);
+await Bun.write(
+  "src/data/profiles.json",
+  `${JSON.stringify(profiles, null, 2)}\n`,
+);
 await Bun.write("src/data/shadcn-license.txt", license);
 for (const [name, css] of Object.entries(referenceStyles))
   await Bun.write(`tests/fixtures/shadcn/style-${name}.css`, css);

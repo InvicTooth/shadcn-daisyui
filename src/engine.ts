@@ -1,6 +1,7 @@
 import { devDependencies } from "../package.json";
-import { ADAPTER } from "./adapter";
+import { ADAPTER, normalizeStyle } from "./adapter";
 import { componentCSS } from "./components";
+import styles from "./data/component-styles.json";
 import SOURCE_LICENSE from "./data/shadcn-license.txt?raw";
 import rawData from "./data/themes.json";
 import { LocalizedError } from "./locales/messages";
@@ -34,7 +35,7 @@ export const DATA = rawData as Omit<typeof rawData, "palettes"> & {
   palettes: Record<string, { title: string; light: Tokens; dark: Tokens }>;
 };
 export const DEFAULTS: ThemeConfig = Object.freeze({
-  style: "nova",
+  style: DATA.defaultStyle,
   baseColor: "neutral",
   theme: "base",
   radius: "default",
@@ -87,24 +88,17 @@ export function config(input: Partial<ThemeConfig> = {}) {
       Object.entries(input).filter(([key]) => Object.hasOwn(DEFAULTS, key)),
     ),
   };
-  if (!STYLE_NAMES.includes(c.style)) c.style = "nova";
+  c.style = normalizeStyle(c.style);
   if (!DATA.baseColorNames.includes(c.baseColor)) c.baseColor = "neutral";
   if (c.theme !== "base" && !DATA.accentNames.includes(c.theme))
     c.theme = "base";
   if (!DATA.radiusOptions.some((r) => r.name === c.radius))
     c.radius = "default";
-  if (["lyra", "sera"].includes(c.style)) c.radius = "none";
   c.mode = c.mode === "dark" ? "dark" : "light";
-  c.menuAccent = c.menuAccent === "bold" ? "bold" : "subtle";
-  if (
-    ![
-      "default",
-      "inverted",
-      "default-translucent",
-      "inverted-translucent",
-    ].includes(c.menuColor)
-  )
-    c.menuColor = "default";
+  if (!DATA.preset.menuAccents.includes(c.menuAccent))
+    c.menuAccent = DEFAULTS.menuAccent;
+  if (!DATA.preset.menuColors.includes(c.menuColor))
+    c.menuColor = DEFAULTS.menuColor;
   c.rtl = c.rtl === true;
   c.pointer = c.pointer === true;
   c.preview = c.preview === "02" ? "02" : "01";
@@ -127,8 +121,11 @@ export function themeName(c: ThemeConfig) {
   if (n === "studio") n = "studio-theme";
   return n;
 }
+export function hasFixedRadius(style: string) {
+  return ADAPTER.profiles[style].fixedRadius;
+}
 export function radius(c: ThemeConfig) {
-  if (["lyra", "sera"].includes(c.style)) return "0px";
+  if (hasFixedRadius(c.style) || c.radius === "none") return "0px";
   const option = DATA.radiusOptions.find((x) => x.name === c.radius);
   return option?.value || c.custom?.light.radius || DATA.defaultRadius;
 }
@@ -236,11 +233,10 @@ const declarations = (values: Tokens, indent = "  ") =>
     .join("\n");
 const controllerSelector = (theme: string) =>
   `:root:has(input.theme-controller[value="${theme}"]:checked)`;
-function scopeFor(c: ThemeConfig, defaultTheme: boolean, controllers: boolean) {
-  const name = themeName(c);
+function scopeFor(name: string, defaultTheme: boolean, controllers: boolean) {
   return `:is(${defaultTheme ? ":root:not([data-theme]), " : ""}${controllers ? `${controllerSelector(name)},${controllerSelector(`${name}-dark`)},` : ""}[data-theme="${name}"], [data-theme="${name}-dark"])`;
 }
-function utilityCSS(c: ThemeConfig, scope: string) {
+function utilityCSS(c: ThemeConfig) {
   let out = `& { background-color: ${token("background")}; color: ${token("foreground")}; }\n`;
   out += "& .text-muted-foreground { color: var(--sc-muted-foreground); }\n";
   if (c.menuColor.startsWith("inverted"))
@@ -255,7 +251,7 @@ function utilityCSS(c: ThemeConfig, scope: string) {
   if (c.rtl)
     out +=
       "& { direction: rtl; }\n& :is(.input,.textarea,.select,th,.collapse-title) { text-align:start; }\n& .directional { transform:scaleX(-1); }\n";
-  return `${scope} {\n${out}}\n`;
+  return out;
 }
 export function build(
   c0: Partial<ThemeConfig>,
@@ -270,17 +266,19 @@ export function build(
     light: themeTokens(c, "light"),
     dark: themeTokens(c, "dark"),
   };
-  if (options.themeOnly)
+  if (options.themeOnly) {
     for (const tokens of Object.values(modeTokens)) {
-      const values = Object.values(tokens);
-      for (const key of Object.keys(tokens))
-        if (
-          key.startsWith("--sc-") &&
-          !values.some((value) => value.includes(`var(${key})`))
-        )
-          delete tokens[key];
+      const radius = tokens["--sc-radius"];
+      for (const [key, value] of Object.entries(tokens)) {
+        if (key.startsWith("--sc-")) delete tokens[key];
+        else tokens[key] = value.replaceAll("var(--sc-radius)", radius);
+      }
     }
-  const scope = scopeFor(c, defaultTheme, controllers);
+  } else {
+    // Dark variants follow the active tokens, including OS and controller selection.
+    modeTokens.light["--ad-mode"] = "light";
+    modeTokens.dark["--ad-mode"] = "dark";
+  }
   let out = "";
   if (options.header !== false) {
     const direction = c.rtl ? ' dir="rtl"' : "";
@@ -297,13 +295,18 @@ export function build(
   if (format !== "plugin" && defaultTheme)
     out += `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    color-scheme: dark;\n${declarations(modeTokens.dark, "    ")}\n  }\n}\n\n`;
   if (!options.themeOnly) {
+    const scope = scopeFor(name, defaultTheme, controllers);
+    const geometry = styles[c.style as keyof typeof styles];
     out += "/* Component geometry and states. Load with the theme. */\n";
-    out +=
-      ADAPTER.buildCSS(c.style, scope) +
-      "\n" +
-      componentCSS(c.style, scope) +
-      "\n" +
-      utilityCSS(c, scope);
+    // Keep property registrations global and stop styling at each nested theme.
+    out += `${geometry.globals}\n@scope (${scope}) to ([data-theme]) {\n:scope {\n`;
+    out += [
+      ADAPTER.buildCSS(c.style),
+      geometry.rules,
+      componentCSS(),
+      utilityCSS(c),
+    ].join("\n");
+    out += "}\n}\n";
   }
   return out;
 }

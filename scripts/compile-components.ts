@@ -46,7 +46,7 @@ export async function compileComponents(source: string) {
       .map(([name]) => `--radius-${name}:var(--ad-radius-${name});`)
       .join("");
   const compiler = await compile(
-    `@import "tailwindcss/theme.css" theme(inline);\n@theme inline {${theme}}\n@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar {display:none;} }\n@custom-variant dark (&:where([data-theme$="-dark"],[data-theme$="-dark"] *));\n${blocks.join("\n")}`,
+    `@import "tailwindcss/theme.css" theme(inline);\n@theme inline {${theme}}\n@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar {display:none;} }\n@custom-variant dark { @container style(--ad-mode: dark) { @slot; } }\n${blocks.join("\n")}`,
     { base: process.cwd(), onDependency: () => {} },
   );
   const css = compiler.build([]);

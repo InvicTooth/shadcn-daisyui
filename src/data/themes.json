@@ -1,6 +1,56 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7",
+  "sourceCommit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+  "defaultStyle": "rhea",
+  "preset": {
+    "bases": ["radix", "base", "aria", "ui-sdk"],
+    "styles": ["nova", "vega", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+    "baseColors": [
+      "neutral",
+      "stone",
+      "zinc",
+      "gray",
+      "mauve",
+      "olive",
+      "mist",
+      "taupe"
+    ],
+    "themes": [
+      "neutral",
+      "stone",
+      "zinc",
+      "gray",
+      "amber",
+      "blue",
+      "cyan",
+      "emerald",
+      "fuchsia",
+      "green",
+      "indigo",
+      "lime",
+      "orange",
+      "pink",
+      "purple",
+      "red",
+      "rose",
+      "sky",
+      "teal",
+      "violet",
+      "yellow",
+      "mauve",
+      "olive",
+      "mist",
+      "taupe"
+    ],
+    "radii": ["default", "none", "small", "medium", "large"],
+    "menuAccents": ["subtle", "bold"],
+    "menuColors": [
+      "default",
+      "inverted",
+      "default-translucent",
+      "inverted-translucent"
+    ]
+  },
   "themeNames": [
     "neutral",
     "stone",
@@ -1080,16 +1130,16 @@
   },
   "chartTokenNames": ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"],
   "styleHashes": {
-    "nova": "1aa3e955a18f6fc4402fca2db1799ef553b116ed08b8fb6f98c2d3ca7e37c628",
-    "vega": "d0ef235fd72310ecf931e342372e9f6fa7658ef678f2a178917a994184645ef3",
-    "maia": "99882384a76e02c220ae996cf0f7ff7de559c12cf85de00dd3e78c817c4ba250",
-    "lyra": "3fa28b817573841b16f9bb074f820439a3eb740ffc9d5f089cf44156d7fc6d2a",
-    "mira": "240ccb6610e84f9b02e2e2c4e0b2786aec353765a5ba1230eb8f1f05eab0a5f2",
-    "luma": "9961bb50fbe388a0fa03ac477b62ac49a0ad5b48577e46c0306710a28861dc50",
-    "rhea": "e21ce94a44ced195658bdc60ffbeebc4102a18b5adfa2c119d283248eee39bc1",
-    "sera": "5b65f1c612ebd79cce7d62bd0d0f416ce632c61c53ab6e933486ff69e0f4ac8c"
+    "nova": "42cf7ea99041d2655f569ef150c7b973bd35dbbf7f84ff48c25fb54f09c5369e",
+    "vega": "869560ceccf40938db485f585e92ea00c91bb9b79427a6705d4cca1f1b0e9a87",
+    "maia": "2f7b5e7d4b59e585e24fb3a46a574dc28bfa30f32822ce38fdbc22981a0cddb0",
+    "lyra": "588019466735d713aa6bf589d80662c1cf64a460b13e88ced404e722c6ac7706",
+    "mira": "beba5a9900141abec2dca87d508e277324845a1b23435b0f8fd1a8a8e6f39bbf",
+    "luma": "780dfbce436803ed8c2d78c9ce6b1a4c3d20348fb73c79044a02dcf442b9ee30",
+    "rhea": "083785017bcc2d1989b3491ca9524bae594a08c845c83dd720533eb4868385fd",
+    "sera": "2fa0adb21770f500285bf761267ed1a2f3e8faaead3aa17a418c13b3ab5b8e9b"
   },
-  "presetFormatHash": "66dbb24f77d03cd6a8ebca95d127240ba3b0097cf4e64674b1327fe5a81f236a",
+  "presetFormatHash": "9be7df330e9c6afdd5d67d41b78393245b168327ef86ca3eef1e593191b86565",
   "componentRules": {
     "nova": [
       "accordion-item",

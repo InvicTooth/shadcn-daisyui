@@ -153,6 +153,12 @@ export const referenceCases: ReferenceCase[] = [
     properties: ["height", "borderTopLeftRadius", "fontSize", "paddingLeft"],
   },
   {
+    name: "small select trigger",
+    source: '<button class="cn-select-trigger" data-size="sm">Theme</button>',
+    adapted: '<select class="select select-sm"><option>Theme</option></select>',
+    properties: ["height", "borderTopLeftRadius", "fontSize", "paddingLeft"],
+  },
+  {
     name: "select picker",
     source: '<div class="cn-select-content">Theme</div>',
     adapted: '<select class="select"><option>Theme</option></select>',
@@ -344,6 +350,27 @@ export const referenceCases: ReferenceCase[] = [
       '<button class="cn-switch" data-size="default" data-unchecked></button>',
     adapted: '<input class="toggle" type="checkbox"/>',
     properties: ["width", "height", "backgroundColor"],
+  },
+  {
+    name: "small switch",
+    source: '<button class="cn-switch" data-size="sm" data-unchecked></button>',
+    adapted: '<input class="toggle toggle-sm" type="checkbox"/>',
+    properties: ["width", "height", "borderTopLeftRadius", "backgroundColor"],
+  },
+  {
+    name: "switch invalid",
+    source:
+      '<button class="cn-switch" data-size="default" data-unchecked aria-invalid="true"></button>',
+    adapted: '<input class="toggle" type="checkbox" aria-invalid="true"/>',
+    properties: ["borderTopColor", "boxShadow"],
+  },
+  {
+    name: "checked switch invalid",
+    source:
+      '<button class="cn-switch" data-size="default" data-checked aria-invalid="true"></button>',
+    adapted:
+      '<input class="toggle" type="checkbox" checked aria-invalid="true"/>',
+    properties: ["borderTopColor", "boxShadow", "backgroundColor"],
   },
   {
     name: "switch focus ring",

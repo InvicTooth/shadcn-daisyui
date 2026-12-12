@@ -248,6 +248,47 @@ test("mixed megamenu items and paged menus work at desktop and mobile widths", a
   }
 });
 
+test("input groups ignore nested popover states and Sera sizes radio labels", async ({
+  page,
+  context,
+}) => {
+  const external = await themedPage(
+    page,
+    context,
+    `
+    <div class="input" id="group">
+      <input id="field">
+      <div popover><input aria-invalid="true"><input disabled></div>
+    </div>
+    <input type="radio" class="radio" id="choice"><label for="choice" class="label">Option</label>
+    <label class="label"><input type="radio" class="radio">Other</label>
+  `,
+    "sera",
+  );
+  try {
+    const group = external.locator("#group");
+    const border = () =>
+      group.evaluate((el) => getComputedStyle(el).borderBottomColor);
+    const idle = await border();
+    await expect(group).toHaveCSS("opacity", "1");
+    await external.locator("#field").focus();
+    expect(await border()).not.toBe(idle);
+    await external
+      .locator("[popover]")
+      .evaluate((el) => (el as HTMLElement).showPopover());
+    await external.locator("[popover] input").first().focus();
+    expect(await border()).toBe(idle);
+    await external
+      .locator("#field")
+      .evaluate((el) => el.setAttribute("aria-invalid", "true"));
+    expect(await border()).not.toBe(idle);
+    for (const label of await external.locator(".label").all())
+      await expect(label).toHaveCSS("font-size", "14px");
+  } finally {
+    await external.close();
+  }
+});
+
 test("avatar status dots and radial progress keep their colors in print", async ({
   page,
 }) => {

@@ -1,7 +1,4 @@
-import styles from "./data/component-styles.json";
-
-export function componentCSS(style: string, scope: string) {
-  const geometry = styles[style as keyof typeof styles];
+export function componentCSS() {
   const rules: [string | string[], string][] = [
     [
       ".collapse",
@@ -257,9 +254,6 @@ export function componentCSS(style: string, scope: string) {
     ],
   );
   return (
-    geometry.globals +
-    `\n${scope} {\n${geometry.rules}\n}\n` +
-    `\n${scope} {\n` +
     rules
       .filter(([, body]) => body)
       .map(
@@ -275,6 +269,6 @@ export function componentCSS(style: string, scope: string) {
 & :is(.checkbox,.radio,.toggle){border:1px solid CanvasText;}
 & .toggle{--ad-toggle-border:1px;}
 & .checkbox::before,& .radio::before,& .toggle::before,& .toggle:checked::before,& .toggle:has(:checked)::before{forced-color-adjust:none;background-color:CanvasText;outline-color:CanvasText;}
-}\n}`
+}`
   );
 }

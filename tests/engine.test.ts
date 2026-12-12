@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 import { compile } from "@tailwindcss/node";
 import { ADAPTER } from "../src/adapter";
-import { build, config, sourceTokens, themeTokens } from "../src/engine";
+import {
+  build,
+  config,
+  radius,
+  sourceTokens,
+  themeTokens,
+} from "../src/engine";
 
 test("preserves source color roles and avoids the --border color/width collision", () => {
   const c = config({ mode: "dark", baseColor: "stone", theme: "blue" });
@@ -21,7 +27,7 @@ test("all installed daisyUI theme variables are supplied for every profile and m
       .replace(/;\s*$/, ""),
   );
   const keys = Object.keys(native).filter((key) => key.startsWith("--"));
-  for (const style of Object.keys(ADAPTER.profiles))
+  for (const style of Object.keys(ADAPTER.profiles)) {
     for (const mode of ["light", "dark"] as const) {
       const tokens = themeTokens(config({ style }), mode);
       expect(
@@ -29,6 +35,10 @@ test("all installed daisyUI theme variables are supplied for every profile and m
         `${style} ${mode}`,
       ).toEqual([]);
     }
+    const css = build({ style }, "plain", { themeOnly: true });
+    const names = new Set([...css.matchAll(/\s(--[\w-]+):/g)].map((m) => m[1]));
+    expect([...names].sort()).toEqual([...keys].sort());
+  }
 });
 
 test("exports only referenced extension tokens and avoids duplicate common roles", () => {
@@ -49,7 +59,7 @@ test("exports only referenced extension tokens and avoids duplicate common roles
       expect(css).not.toMatch(/\[data-(?:slot|size|variant|state|open|closed)/);
       expect(Buffer.byteLength(css)).toBeLessThan(100_000);
       const themeOnly = build({ style }, format, { themeOnly: true });
-      expect(themeOnly).not.toMatch(/--sc-(?!radius\b)|Component geometry/);
+      expect(themeOnly).not.toMatch(/--sc-|--ad-|Component geometry/);
     }
 });
 
@@ -74,8 +84,13 @@ test("inherits root tokens and radius when importing partial dark overrides", ()
 });
 
 test("normalizes stored options and forces square styles to zero radius", () => {
-  expect(config({ style: "missing", baseColor: "missing" }).style).toBe("nova");
-  expect(config({ style: "sera", radius: "large" }).radius).toBe("none");
+  expect(config().style).toBe("rhea");
+  expect(config({ style: "missing", baseColor: "missing" }).style).toBe(
+    config().style,
+  );
+  const square = config({ style: "sera", radius: "large" });
+  expect(radius(square)).toBe("0px");
+  expect(radius(config({ ...square, style: "nova" }))).toBe("0.875rem");
   expect(build({ name: "studio" }, "plain")).toContain(
     '[data-theme="studio-theme"]',
   );

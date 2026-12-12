@@ -6,29 +6,30 @@ import { token } from "./tokens";
 type Profile = (typeof profiles)[keyof typeof profiles];
 const PROFILES: Record<string, Profile> = profiles;
 const ZERO = "0 0 #0000";
-const SHADOW: Record<string, string> = {
-  none: ZERO,
-  xs: "0 1px 2px 0 rgb(0 0 0 / .05)",
-  sm: "0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1)",
-  md: "0 4px 6px -1px rgb(0 0 0 / .1),0 2px 4px -2px rgb(0 0 0 / .1)",
-  lg: "0 10px 15px -3px rgb(0 0 0 / .1),0 4px 6px -4px rgb(0 0 0 / .1)",
-  "2xl": "0 25px 50px -12px rgb(0 0 0 / .25)",
-};
 const c = token;
 const mix = (name: string, alpha: number) =>
   `color-mix(in oklab,${c(name)} ${alpha * 100}%,transparent)`;
 const ld = (light: string, dark: string) =>
   light === dark ? light : `light-dark(${light},${dark})`;
-const focusSelector = ":is(:focus,:focus-visible,:focus-within)";
+const focusedFields = [
+  ".input:focus-within:not(:where(:has([popover]:focus-within)))",
+  ".textarea:focus-within",
+  ".select:focus-within",
+];
 const activeTab =
   ':is(.tab-active,[aria-selected="true"],[aria-current]:not([aria-current="false"],[aria-current=""]),:checked,label:has(:checked))';
 
-function buildCSS(style = "nova", scope = ":root") {
-  const key = String(style)
-    .replace(/^(base|radix|aria|style)-/, "")
-    .toLowerCase();
-  const p = PROFILES[key] || PROFILES.nova;
-  const S = String(scope || ":root").trim();
+export function normalizeStyle(style: string) {
+  const name = String(style).toLowerCase();
+  const prefix = data.preset.bases.find((base) => name.startsWith(`${base}-`));
+  const key = prefix
+    ? name.slice(prefix.length + 1)
+    : name.replace(/^style-/, "");
+  return Object.hasOwn(PROFILES, key) ? key : data.defaultStyle;
+}
+
+function buildCSS(key: string) {
+  const p = PROFILES[key];
   const rules: string[] = [];
   const add = (selectors: string | string[], body: string) => {
     if (!body) return;
@@ -37,37 +38,17 @@ function buildCSS(style = "nova", scope = ":root") {
   };
   const geometry = (name: string) =>
     (p.rules as Record<string, string>)[name] || "";
-  const ring = (width = p.focusWidth, alpha = p.focusAlpha) =>
-    `0 0 0 ${width}px ${mix("ring", alpha)}`;
-  const fieldShadow = p.fieldShadow ? SHADOW.xs : ZERO;
-  const invalidRing = `0 0 0 ${p.focusWidth}px ${ld(mix("destructive", 0.2), mix("destructive", 0.4))}`;
-  const fieldBg =
-    p.fieldBg === "auto"
-      ? ld("transparent", mix("input", 0.3))
-      : p.fieldBg === "transparent"
-        ? "transparent"
-        : mix("input", p.fieldBg as number);
-  const fieldBorder = p.filled || p.underlined ? "transparent" : c("input");
-  const outlineBg = ["luma", "rhea"].includes(key)
-    ? ld(c("background"), "transparent")
-    : key === "maia"
-      ? mix("input", 0.3)
-      : key === "mira"
-        ? ld("transparent", mix("input", 0.3))
-        : key === "sera"
-          ? "transparent"
-          : ld(c("background"), mix("input", 0.3));
-  const outlineHover = ["maia", "mira"].includes(key)
-    ? mix("input", 0.5)
-    : ["luma", "rhea", "sera"].includes(key)
-      ? ld(c("muted"), mix("input", 0.3))
-      : ld(c("muted"), mix("input", 0.5));
-  const outlineBorder = ["maia", "mira", "luma", "rhea", "sera"].includes(key)
-    ? c("border")
-    : ld(c("border"), c("input"));
+  const {
+    fieldShadow,
+    fieldBg,
+    fieldBorder,
+    outlineBg,
+    outlineHover,
+    outlineBorder,
+  } = p;
 
   rules.push(
-    `/* shadcn/create ${key}, adapted to daisyUI ${devDependencies.daisyui}.\n * ${p.source}\n * Uses daisyUI variables plus --sc-* for additional roles. */`,
+    `/* shadcn/create ${key}, adapted to daisyUI ${devDependencies.daisyui}.\n * https://github.com/shadcn-ui/ui/blob/${data.sourceCommit}/apps/v4/registry/styles/style-${key}.css\n * Uses daisyUI variables plus --sc-* for additional roles. */`,
   );
   add(
     "",
@@ -105,7 +86,7 @@ function buildCSS(style = "nova", scope = ":root") {
   }
   add(
     [".btn.btn-outline", ".btn.btn-dash"],
-    `--ad-btn-bg:${outlineBg};--ad-btn-bd:${outlineBorder};--ad-btn-fg:${c("foreground")};--ad-btn-hover:${outlineHover};--ad-btn-shadow:${p.outlineShadow ? SHADOW.xs : ZERO};`,
+    `--ad-btn-bg:${outlineBg};--ad-btn-bd:${outlineBorder};--ad-btn-fg:${c("foreground")};--ad-btn-hover:${outlineHover};--ad-btn-shadow:${p.outlineShadow};`,
   );
   add(".btn.btn-dash", "border-style:dashed;");
   add(
@@ -146,15 +127,15 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(
     ".btn:focus-visible",
-    `outline:none;border-color:${c("ring")};box-shadow:${ring()},var(--ad-btn-shadow);`,
+    `outline:none;border-color:${c("ring")};box-shadow:${p.buttonRings.focus},var(--ad-btn-shadow);`,
   );
   add(
     ".btn.btn-error:focus-visible",
-    `border-color:${mix("destructive", 0.4)};box-shadow:${invalidRing};`,
+    `border-color:${mix("destructive", 0.4)};box-shadow:${p.buttonRings.invalid};`,
   );
   add(
     '.btn[aria-invalid="true"]',
-    `border-color:${ld(c("destructive"), mix("destructive", 0.5))};box-shadow:${invalidRing};`,
+    `border-color:${p.buttonRings.border};box-shadow:${p.buttonRings.invalid};`,
   );
   add(
     '.btn:is(:disabled,[disabled],[aria-disabled="true"],.btn-disabled)',
@@ -215,9 +196,9 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(
     ".select",
-    `display:inline-flex;align-items:center;justify-content:space-between;white-space:nowrap;${geometry("select-trigger")}height:${p.selectHeight};padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='gray' stroke-width='1.5'%3E%3Cpath d='m5 6 3-3 3 3M5 10l3 3 3-3'/%3E%3C/svg%3E");background-position:right .5rem center;background-repeat:no-repeat;background-size:1rem 1rem;`,
+    `display:inline-flex;align-items:center;justify-content:space-between;white-space:nowrap;${geometry("select-trigger")}${geometry("select-default")}padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='gray' stroke-width='1.5'%3E%3Cpath d='m5 6 3-3 3 3M5 10l3 3 3-3'/%3E%3C/svg%3E");background-position:right .5rem center;background-repeat:no-repeat;background-size:1rem 1rem;`,
   );
-  add(".select.select-sm", `height:${p.selectSmallHeight};`);
+  add(".select.select-sm", geometry("select-sm"));
   add([".input.input-sm"], `height:${p.buttonHeights.sm};`);
   add([".input.input-xs"], `height:${p.buttonHeights.xs};font-size:.75rem;`);
   add([".input.input-lg"], `height:${p.buttonHeights.lg};`);
@@ -238,27 +219,19 @@ function buildCSS(style = "nova", scope = ":root") {
     [".input > input:focus", ".input > input:focus-visible"],
     "outline:none;box-shadow:none;",
   );
-  if (p.underlined) {
+  if (!p.fieldRings) {
     add(
       [".input", ".textarea", ".select"],
       `border-radius:0;border-bottom-color:${c("input")};box-shadow:none;`,
     );
     add(
-      [
-        `.input${focusSelector}`,
-        `.textarea${focusSelector}`,
-        `.select${focusSelector}`,
-      ],
+      focusedFields,
       `outline:none;border-color:transparent;border-bottom-color:${c("ring")};box-shadow:none;`,
     );
   } else {
     add(
-      [
-        `.input${focusSelector}`,
-        `.textarea${focusSelector}`,
-        `.select${focusSelector}`,
-      ],
-      `--input-color:${c("ring")};outline:none;outline-offset:0;border-color:${c("ring")};box-shadow:${ring()},var(--ad-field-shadow);`,
+      focusedFields,
+      `--input-color:${c("ring")};outline:none;outline-offset:0;border-color:${c("ring")};box-shadow:${p.fieldRings.focus},var(--ad-field-shadow);`,
     );
   }
   add(
@@ -268,15 +241,13 @@ function buildCSS(style = "nova", scope = ":root") {
       ".textarea:disabled",
       ".select:disabled",
     ],
-    `opacity:.5;cursor:not-allowed;pointer-events:none;${p.inputDisabledFill ? `background-color:${ld(mix("input", 0.5), mix("input", 0.8))};` : ""}`,
+    `opacity:.5;cursor:not-allowed;pointer-events:none;${p.inputDisabledFill ? `background-color:${p.inputDisabledFill};` : ""}`,
   );
-  if (!p.underlined && !p.filled && p.fieldBg !== "transparent")
-    add(
-      ".select:not(:disabled):hover",
-      `background-color:${ld(p.fieldBg === "auto" ? "transparent" : mix("input", p.fieldBg as number), mix("input", 0.5))};`,
-    );
+  if (p.selectHover !== fieldBg)
+    add(".select:not(:disabled):hover", `background-color:${p.selectHover};`);
   const invalidControls = [
     '.input[aria-invalid="true"]',
+    '.input:has(>input[aria-invalid="true"])',
     '.textarea[aria-invalid="true"]',
     '.select[aria-invalid="true"]',
     ".input.input-error",
@@ -285,14 +256,13 @@ function buildCSS(style = "nova", scope = ":root") {
   ];
   add(
     invalidControls,
-    p.underlined
+    !p.fieldRings
       ? `border-bottom-color:${ld(c("destructive"), mix("destructive", 0.5))};`
-      : `border-color:${ld(c("destructive"), mix("destructive", 0.5))};box-shadow:${invalidRing},var(--ad-field-shadow);`,
+      : `border-color:${p.fieldRings.border};box-shadow:${p.fieldRings.invalid},var(--ad-field-shadow);`,
   );
-  if (!["lyra", "mira"].includes(key))
-    rules.push(
-      "@media(min-width:48rem){& .input,& .textarea{font-size:.875rem;line-height:1.25rem;}}",
-    );
+  rules.push(
+    `@media(min-width:48rem){& .input{${geometry("input-md")}}& .textarea{${geometry("textarea-md")}}}`,
+  );
 
   /* Cards use sibling header/body/footer, retaining .card and .card-body. */
   const cardRing = ld(
@@ -301,7 +271,7 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(
     ".card",
-    `--ad-card-space:${p.cardSpace};display:flex;flex-direction:column;gap:var(--ad-card-space);padding:var(--ad-card-space) 0;overflow:hidden;border:0;border-radius:0;background-color:${c("card")};color:${c("card-foreground")};box-shadow:0 0 0 1px ${cardRing},${SHADOW[p.cardShadow]};${geometry("card")}`,
+    `--ad-card-space:${p.cardSpace};display:flex;flex-direction:column;gap:var(--ad-card-space);padding:var(--ad-card-space) 0;overflow:hidden;border:0;border-radius:0;background-color:${c("card")};color:${c("card-foreground")};box-shadow:0 0 0 1px ${cardRing},${p.cardShadow};${geometry("card")}`,
   );
   add(".card.card-sm", `--ad-card-space:${p.cardSmallSpace};`);
   add(
@@ -317,11 +287,10 @@ function buildCSS(style = "nova", scope = ":root") {
     ".card-description",
     `margin:0;color:${c("muted-foreground")};${geometry("card-description")}`,
   );
-  if (p.smallTitle)
-    add(".card.card-sm .card-title", "font-size:.875rem;line-height:1.25rem;");
+  add(".card.card-sm .card-title", geometry("small-title"));
   add(
     ".card-footer",
-    `display:flex;align-items:center;gap:.5rem;padding:0 var(--ad-card-space);border:0;border-color:${c("border")};${p.cardFooterBorder ? "border-top:1px solid var(--sc-border);padding:var(--ad-card-space);" : ""}${p.cardFooterFill ? `background:${mix("muted", 0.5)};` : ""}`,
+    `display:flex;align-items:center;gap:.5rem;padding:0 var(--ad-card-space);border:0;border-color:${c("border")};${p.cardFooterBorder ? "border-top:1px solid var(--sc-border);padding:var(--ad-card-space);" : ""}background:${p.cardFooterFill};`,
   );
   if (p.cardFooterInset) add(".card:has(>.card-footer)", "padding-bottom:0;");
   add(
@@ -359,11 +328,8 @@ function buildCSS(style = "nova", scope = ":root") {
     ".badge.badge-error",
     `background:${ld(mix("destructive", 0.1), mix("destructive", 0.2))};color:${c("destructive")};`,
   );
-  add(
-    ".badge > svg",
-    `width:${key === "mira" ? ".625rem" : ".75rem"};height:${key === "mira" ? ".625rem" : ".75rem"};`,
-  );
-  if (key === "sera") {
+  add(".badge > svg", geometry("badge-icon"));
+  if (p.textBadge) {
     add(
       ".badge",
       `height:auto;line-height:1.5;background:transparent;color:${c("foreground")};border:0;`,
@@ -383,20 +349,11 @@ function buildCSS(style = "nova", scope = ":root") {
   }
 
   /* Native checkbox/radio and toggle with source-dimension indicator geometry. */
-  const checkBg =
-    p.checkboxBg === "auto"
-      ? ld("transparent", mix("input", 0.3))
-      : p.checkboxBg === "transparent"
-        ? "transparent"
-        : mix("input", p.checkboxBg as number);
   add(
     [".checkbox", ".radio"],
-    `position:relative;display:inline-grid;place-items:center;flex-shrink:0;vertical-align:middle;appearance:none;padding:0;cursor:pointer;outline:none;outline-offset:0;border:1px solid ${p.filled ? "transparent" : c("input")};background-color:${checkBg};background-image:none;color:${c("primary-foreground")};box-shadow:${p.checkboxShadow ? SHADOW.xs : ZERO};transition:background-color .15s,border-color .15s,box-shadow .15s;`,
+    `position:relative;display:inline-grid;place-items:center;flex-shrink:0;vertical-align:middle;appearance:none;padding:0;cursor:pointer;outline:none;outline-offset:0;border:1px solid ${p.checkboxBorder};background-color:${p.checkboxBg};background-image:none;color:${c("primary-foreground")};box-shadow:${p.checkboxShadow};transition:background-color .15s,border-color .15s,box-shadow .15s;`,
   );
-  add(
-    ".checkbox",
-    `${geometry("checkbox")}box-shadow:${p.checkboxShadow ? SHADOW.xs : ZERO};`,
-  );
+  add(".checkbox", `${geometry("checkbox")}box-shadow:${p.checkboxShadow};`);
   add(".radio", `${geometry("radio-group-item")}box-shadow:${ZERO};`);
   add(
     ".checkbox::before",
@@ -437,21 +394,21 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(
     ".checkbox:focus-visible",
-    `outline:none;border-color:${c("ring")};box-shadow:${ring()},${p.checkboxShadow ? SHADOW.xs : ZERO};`,
+    `outline:none;border-color:${c("ring")};box-shadow:${p.checkboxRings.focus},${p.checkboxShadow};`,
   );
   add(
     ".radio:focus-visible",
-    `outline:none;border-color:${c("ring")};box-shadow:${ring(p.radioFocusWidth, p.radioFocusAlpha)};`,
+    `outline:none;border-color:${c("ring")};box-shadow:${p.radioRings.focus};`,
   );
   add(
     '.checkbox[aria-invalid="true"]',
-    `border-color:${ld(c("destructive"), mix("destructive", 0.5))};box-shadow:${invalidRing};`,
+    `border-color:${p.checkboxRings.border};box-shadow:${p.checkboxRings.invalid},${p.checkboxShadow};`,
   );
   add(
     '.radio[aria-invalid="true"]',
-    `border-color:${ld(c("destructive"), mix("destructive", 0.5))};box-shadow:0 0 0 ${p.radioFocusWidth}px ${ld(mix("destructive", 0.2), mix("destructive", 0.4))};`,
+    `border-color:${p.radioRings.border};box-shadow:${p.radioRings.invalid};`,
   );
-  if (key === "sera")
+  if (p.radioOutline)
     add(
       [".radio:checked", '.radio[aria-checked="true"]'],
       `background:transparent;border-color:${c("foreground")};color:${c("foreground")};`,
@@ -461,7 +418,7 @@ function buildCSS(style = "nova", scope = ":root") {
   const small = p.toggleSize.sm;
   add(
     ".toggle",
-    `--ad-toggle-width:calc(${t.w} * var(--ad-toggle-scale,1));--ad-toggle-height:calc(${t.h} * var(--ad-toggle-scale,1));--ad-thumb-width:calc(${t.tw} * var(--ad-toggle-scale,1));--ad-thumb-height:calc(${t.th} * var(--ad-toggle-scale,1));--ad-toggle-border:${p.toggleBorder}px;--ad-thumb-offset:${p.thumbOffset};display:inline-flex;align-items:center;position:relative;appearance:none;flex-shrink:0;cursor:pointer;vertical-align:middle;padding:0;grid-template-columns:none;width:var(--ad-toggle-width);height:var(--ad-toggle-height);min-height:0;border:var(--ad-toggle-border) solid ${key === "sera" ? mix("input", 0.5) : "transparent"};border-radius:${p.toggleRadius};background-color:${p.filled ? mix("input", 0.9) : ld(c("input"), key === "sera" ? c("input") : mix("input", 0.8))};background-image:none;color:inherit;box-shadow:${p.toggleShadow ? SHADOW.xs : ZERO};outline:none;outline-offset:0;transition:background-color .15s,border-color .15s,box-shadow .15s;`,
+    `--ad-toggle-width:calc(${t.w} * var(--ad-toggle-scale,1));--ad-toggle-height:calc(${t.h} * var(--ad-toggle-scale,1));--ad-thumb-width:calc(${t.tw} * var(--ad-toggle-scale,1));--ad-thumb-height:calc(${t.th} * var(--ad-toggle-scale,1));--ad-toggle-border:${p.toggleBorder};--ad-thumb-offset:${p.thumbOffset};display:inline-flex;align-items:center;position:relative;appearance:none;flex-shrink:0;cursor:pointer;vertical-align:middle;padding:0;grid-template-columns:none;width:var(--ad-toggle-width);height:var(--ad-toggle-height);min-height:0;border:var(--ad-toggle-border) solid ${p.toggleBorderColor};border-radius:${p.toggleRadius};background-color:${p.toggleBg};background-image:none;color:inherit;box-shadow:${p.toggleShadow};outline:none;outline-offset:0;transition:background-color .15s,border-color .15s,box-shadow .15s;`,
   );
   add(
     ".toggle.toggle-sm",
@@ -475,7 +432,7 @@ function buildCSS(style = "nova", scope = ":root") {
     add(`.toggle.toggle-${size}`, `--ad-toggle-scale:${scale};`);
   add(
     ".toggle::before",
-    `content:"";position:absolute;display:block;inset-inline-start:var(--ad-thumb-offset);top:50%;width:var(--ad-thumb-width);height:var(--ad-thumb-height);min-height:0;aspect-ratio:auto;border:0;border-radius:${p.toggleRadius};background-color:${ld(c("background"), c("foreground"))};background-image:none;box-shadow:${p.thumbShadow ? SHADOW.sm : ZERO};transform:translateY(-50%);translate:none;transition:inset-inline-start .15s,background-color .15s;`,
+    `content:"";position:absolute;display:block;inset-inline-start:var(--ad-thumb-offset);top:50%;width:var(--ad-thumb-width);height:var(--ad-thumb-height);min-height:0;aspect-ratio:auto;border:0;border-radius:${p.thumbRadius};background-color:${ld(c("background"), c("foreground"))};background-image:none;box-shadow:${p.thumbShadow};transform:translateY(-50%);translate:none;transition:inset-inline-start .15s,background-color .15s;`,
   );
   add(
     [
@@ -483,7 +440,7 @@ function buildCSS(style = "nova", scope = ":root") {
       '.toggle[aria-checked="true"]',
       ".toggle:has(>input:checked)",
     ],
-    `background-color:${c("primary")};border-color:${p.toggleBorder === 2 || key === "sera" ? c("primary") : "transparent"};grid-template-columns:none;`,
+    `background-color:${c("primary")};border-color:${p.toggleCheckedBorder};grid-template-columns:none;`,
   );
   add(
     [
@@ -495,8 +452,17 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(
     [".toggle:focus-visible", ".toggle:has(:focus-visible)"],
-    `outline:none;${p.filled || key === "sera" ? "" : `border-color:${c("ring")};`}box-shadow:${ring()},${p.toggleShadow ? SHADOW.xs : ZERO};`,
+    `outline:none;${p.toggleCheckedBorder !== "transparent" ? "" : `border-color:${c("ring")};`}box-shadow:${p.toggleRings.focus},${p.toggleShadow};`,
   );
+  add(
+    '.toggle[aria-invalid="true"]',
+    `border-color:${p.toggleRings.border};box-shadow:${p.toggleRings.invalid},${p.toggleShadow};`,
+  );
+  if (p.toggleCheckedInvalidBorder !== p.toggleRings.border)
+    add(
+      '.toggle[aria-invalid="true"]:is(:checked,[aria-checked="true"],:has(>input:checked))',
+      `border-color:${p.toggleCheckedInvalidBorder};`,
+    );
   add(
     [".checkbox:disabled", ".radio:disabled", ".toggle:disabled"],
     "opacity:.5;cursor:not-allowed;pointer-events:none;",
@@ -515,11 +481,11 @@ function buildCSS(style = "nova", scope = ":root") {
   add(".tabs > .tab:hover", `color:${c("foreground")};`);
   add(
     `.tabs > .tab${activeTab}`,
-    `background:${ld(c("background"), mix("input", 0.3))};border-color:${ld("transparent", c("input"))};color:${c("foreground")};box-shadow:${p.tabActiveShadow ? SHADOW.sm : ZERO};`,
+    `background:${ld(c("background"), mix("input", 0.3))};border-color:${ld("transparent", c("input"))};color:${c("foreground")};box-shadow:${p.tabActiveShadow};`,
   );
   add(
     ".tabs > .tab:focus-visible",
-    `outline:none;border-color:${c("ring")};box-shadow:${ring()};`,
+    `outline:none;border-color:${c("ring")};box-shadow:${p.buttonRings.focus};`,
   );
   add(
     '.tabs > .tab:is(:disabled,[disabled],[aria-disabled="true"])',
@@ -527,7 +493,7 @@ function buildCSS(style = "nova", scope = ":root") {
   );
   add(
     ".tab-content",
-    `font-size:${["lyra", "mira"].includes(key) ? ".75rem" : ".875rem"};border:0;outline:none;background:transparent;`,
+    `${geometry("tabs-content")}border:0;outline:none;background:transparent;`,
   );
   add(
     ".tabs.tabs-border",
@@ -551,7 +517,7 @@ function buildCSS(style = "nova", scope = ":root") {
   /* Dropdowns keep daisyUI .dropdown-content/.menu and native details behavior. */
   add(
     ".menu",
-    `display:flex;flex-direction:column;gap:0;border:0;background:${c("popover")};color:${c("popover-foreground")};box-shadow:0 0 0 1px ${mix("foreground", 0.1)},${SHADOW[p.popoverShadow]};${geometry("dropdown-menu-content")}`,
+    `display:flex;flex-direction:column;gap:0;border:0;background:${c("popover")};color:${c("popover-foreground")};box-shadow:0 0 0 1px ${mix("foreground", 0.1)},${p.popoverShadow};${geometry("dropdown-menu-content")}`,
   );
   add(
     ".menu li > :is(a,button,summary):not(.menu-title)",
@@ -578,6 +544,7 @@ function buildCSS(style = "nova", scope = ":root") {
     `display:flex;align-items:center;color:${c("foreground")};${geometry("label")}`,
   );
   add([".label-text", ".label > span"], "color:inherit;");
+  add([".radio + .label", ".label:has(> .radio)"], geometry("radio-label"));
   add(
     ".fieldset",
     `display:grid;min-width:0;padding:0;margin:0;border:0;${geometry("field")}`,
@@ -614,7 +581,7 @@ function buildCSS(style = "nova", scope = ":root") {
   rules.push(
     "@media(prefers-reduced-motion:reduce){& :is(.btn,.input,.textarea,.select,.checkbox,.radio,.toggle,.tab){transition:none;}& .checkbox::before,& .radio::before,& .toggle::before{transition:none;}}",
   );
-  return `${S} {\n${rules.join("\n")}\n}`;
+  return rules.join("\n");
 }
 
 export const ADAPTER = { buildCSS, profiles: PROFILES };

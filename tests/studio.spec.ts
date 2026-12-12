@@ -1,6 +1,96 @@
 import { expect, test } from "@playwright/test";
-import { compile } from "@tailwindcss/node";
+import { compile, optimize } from "@tailwindcss/node";
 import profiles from "../src/data/profiles.json" with { type: "json" };
+
+test("exports respect nested daisyUI themes and match explicit, system and controller dark modes", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.locator("#theme-select").selectOption("blue");
+  await page.locator("#get-code").click();
+  const external = await context.newPage();
+  try {
+    const host = '@import "tailwindcss";\n@plugin "daisyui";\n';
+    const classes = [
+      "btn",
+      "btn-primary",
+      "file-input",
+      "modal-box",
+      "theme-controller",
+    ];
+    const documentCSS = async (css: string) => {
+      const compiler = await compile(host + css, {
+        base: process.cwd(),
+        onDependency: () => {},
+      });
+      return optimize(compiler.build(classes), { minify: true }).code;
+    };
+    const base = await documentCSS("");
+    const load = (css: string) =>
+      external.setContent(`<!doctype html><html data-theme="neutral-blue"><head><style>${css}</style></head><body>
+      <input type="checkbox" class="theme-controller" value="neutral-blue-dark">
+      <button class="btn btn-primary">Save</button>
+      <input type="file" class="file-input" aria-invalid="true">
+      <div class="modal-box">Content</div>
+      <section data-theme="light"><button class="btn btn-primary">Nested</button></section>
+    </body></html>`);
+    const snapshot = (selector: string) =>
+      external.locator(selector).evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const s = getComputedStyle(node);
+          return [
+            s.colorScheme,
+            s.height,
+            s.borderRadius,
+            s.backgroundColor,
+            s.borderTopColor,
+            s.boxShadow,
+          ];
+        }),
+      );
+    await load(base);
+    const native = await snapshot("section button");
+    for (const format of ["plugin", "plain"]) {
+      await page.locator(`[data-code="${format}"]`).click();
+      const exported = await page.locator("#export-code").inputValue();
+      await external.emulateMedia({ colorScheme: "light" });
+      await load(
+        format === "plugin" ? await documentCSS(exported) : base + exported,
+      );
+      const controls = "body > :is(button,.file-input,.modal-box)";
+      const light = await snapshot(controls);
+      expect(light[0][1]).toBe("32px");
+      expect.soft(await snapshot("section button"), format).toEqual(native);
+      await external
+        .locator("html")
+        .evaluate((root) =>
+          root.setAttribute("data-theme", "neutral-blue-dark"),
+        );
+      const dark = await snapshot(controls);
+      expect(dark[0][0]).toBe("dark");
+      expect(dark[1][4]).not.toBe(light[1][4]);
+      expect(dark[0][3]).not.toBe(light[0][3]);
+      await external
+        .locator("html")
+        .evaluate((root) => root.removeAttribute("data-theme"));
+      expect
+        .soft(await snapshot(controls), `${format} system light`)
+        .toEqual(light);
+      await external.locator(".theme-controller").check();
+      expect
+        .soft(await snapshot(controls), `${format} controller dark`)
+        .toEqual(dark);
+      await external.locator(".theme-controller").uncheck();
+      await external.emulateMedia({ colorScheme: "dark" });
+      expect
+        .soft(await snapshot(controls), `${format} system dark`)
+        .toEqual(dark);
+    }
+  } finally {
+    await external.close();
+  }
+});
 
 test("all style sizes and exported CSS match the live preview in both modes", async ({
   page,

@@ -2,6 +2,8 @@ import { gunzipSync, gzipSync, strFromU8, strToU8 } from "fflate";
 import { config, DATA, type ThemeConfig } from "./engine";
 import { LocalizedError } from "./locales/messages";
 
+export const MAX_PRESET_BYTES = 250_000;
+
 export function encodePreset(state: ThemeConfig) {
   const bytes = gzipSync(strToU8(JSON.stringify(state)));
   return (
@@ -13,8 +15,12 @@ export function encodePreset(state: ThemeConfig) {
   );
 }
 export function decodePreset(input: string): ThemeConfig {
+  if (
+    input.length > MAX_PRESET_BYTES ||
+    strToU8(input).length > MAX_PRESET_BYTES
+  )
+    throw new LocalizedError("error.presetSize");
   let text = input.trim();
-  if (text.length > 250000) throw new LocalizedError("error.presetSize");
   if (/^https?:/.test(text)) {
     const url = new URL(text);
     text =
@@ -27,9 +33,13 @@ export function decodePreset(input: string): ThemeConfig {
       atob(text.slice(4).replaceAll("-", "+").replaceAll("_", "/")),
       (x) => x.charCodeAt(0),
     );
-    // Limit decompression output before parsing untrusted presets.
-    const data = gunzipSync(bytes, { out: new Uint8Array(250000) });
-    text = strFromU8(data).replace(/\0+$/, "");
+    // fflate truncates to the supplied buffer. Keep one byte to detect overflow.
+    const data = gunzipSync(bytes, {
+      out: new Uint8Array(MAX_PRESET_BYTES + 1),
+    });
+    if (data.length > MAX_PRESET_BYTES)
+      throw new LocalizedError("error.presetSize");
+    text = strFromU8(data);
   } else if (/^[ab][0-9A-Za-z]{1,9}$/.test(text)) {
     return officialPreset(text);
   }
@@ -56,55 +66,16 @@ export function decodePreset(input: string): ThemeConfig {
 }
 
 // shadcn MIT preset format at DATA.sourceCommit. Font, icon and chart bit positions are skipped.
-// Arrays are the upstream compatibility order, not display order.
-const themes = [
-  "neutral",
-  "stone",
-  "zinc",
-  "gray",
-  "amber",
-  "blue",
-  "cyan",
-  "emerald",
-  "fuchsia",
-  "green",
-  "indigo",
-  "lime",
-  "orange",
-  "pink",
-  "purple",
-  "red",
-  "rose",
-  "sky",
-  "teal",
-  "violet",
-  "yellow",
-  "mauve",
-  "olive",
-  "mist",
-  "taupe",
-];
+const { preset } = DATA;
 const fields: [string, number, string[]][] = [
-  [
-    "menuColor",
-    3,
-    ["default", "inverted", "default-translucent", "inverted-translucent"],
-  ],
-  ["menuAccent", 3, ["subtle", "bold"]],
-  ["radius", 4, DATA.radiusOptions.map((x) => x.name)],
+  ["menuColor", 3, preset.menuColors],
+  ["menuAccent", 3, preset.menuAccents],
+  ["radius", 4, preset.radii],
   ["", 6, []],
   ["", 6, []],
-  ["theme", 6, themes],
-  [
-    "baseColor",
-    6,
-    ["neutral", "stone", "zinc", "gray", "mauve", "olive", "mist", "taupe"],
-  ],
-  [
-    "style",
-    6,
-    ["nova", "vega", "maia", "lyra", "mira", "luma", "sera", "rhea"],
-  ],
+  ["theme", 6, preset.themes],
+  ["baseColor", 6, preset.baseColors],
+  ["style", 6, preset.styles],
   ["", 6, []],
   ["", 5, []],
 ];

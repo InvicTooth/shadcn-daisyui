@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { gzipSync, strToU8 } from "fflate";
 import { config } from "../src/engine";
 import { decodePreset, encodePreset } from "../src/presets";
 
@@ -45,4 +46,31 @@ test("presets reject excessive input and malformed payloads", () => {
     '{"name":"missing-style"}',
   ])
     expect(() => decodePreset(input)).toThrow();
+});
+
+test("shadcn preset indices stay independent of the Create default and display order", () => {
+  expect(decodePreset("a28SiASx")).toMatchObject({
+    style: "rhea",
+    baseColor: "mauve",
+    theme: "blue",
+    radius: "large",
+    menuAccent: "bold",
+    menuColor: "inverted-translucent",
+  });
+  expect(decodePreset("bfYOm8pQe")).toMatchObject({
+    style: "sera",
+    baseColor: "taupe",
+    theme: "base",
+  });
+  expect(decodePreset('{"style":"ui-sdk-vega"}').style).toBe("vega");
+});
+
+test("compressed presets reject overflow even when the truncated prefix is valid JSON", () => {
+  const code = (size: number) => {
+    const bytes = strToU8('{"style":"nova"}'.padEnd(size));
+    return `dc1.${Buffer.from(gzipSync(bytes)).toString("base64url")}`;
+  };
+  expect(decodePreset(code(250000)).style).toBe("nova");
+  expect(() => decodePreset(code(250001))).toThrow("error.presetSize");
+  expect(() => decodePreset("가".repeat(84000))).toThrow("error.presetSize");
 });
