@@ -1,145 +1,4 @@
 {
-  "nova": {
-    "rules": {
-      "button": "border-radius:var(--ad-radius-lg);font-size:.875rem;font-weight:500;line-height:1.25rem;",
-      "button-size-xs": "border-radius:min(var(--ad-radius-md), 10px);gap:.25rem;height:1.5rem;padding-inline:.5rem;font-size:.75rem;line-height:1rem;",
-      "button-size-sm": "border-radius:min(var(--ad-radius-md), 12px);gap:.25rem;height:1.75rem;padding-inline:.625rem;font-size:.8rem;",
-      "button-size-default": "gap:.375rem;height:2rem;padding-inline:.625rem;",
-      "button-size-lg": "gap:.375rem;height:2.25rem;padding-inline:.625rem;",
-      "input": "border-radius:var(--ad-radius-lg);height:2rem;padding-block:.25rem;padding-inline:.625rem;font-size:1rem;line-height:1.5rem;",
-      "textarea": "border-radius:var(--ad-radius-lg);padding-block:.5rem;padding-inline:.625rem;font-size:1rem;line-height:1.5rem;",
-      "select-trigger": "border-radius:var(--ad-radius-lg);padding-block:.5rem;gap:.375rem;padding-left:.625rem;padding-right:.5rem;font-size:.875rem;line-height:1.25rem;",
-      "card": "border-radius:var(--ad-radius-xl);font-size:.875rem;line-height:1.25rem;",
-      "card-header": "border-top-left-radius:var(--ad-radius-xl);border-top-right-radius:var(--ad-radius-xl);gap:.25rem;",
-      "card-title": "font-size:1rem;font-weight:500;line-height:1.375;",
-      "card-description": "font-size:.875rem;line-height:1.25rem;",
-      "badge": "border-radius:var(--ad-radius-4xl);gap:.25rem;height:1.25rem;padding-block:.125rem;padding-inline:.5rem;font-size:.75rem;font-weight:500;line-height:1rem;",
-      "checkbox": "border-radius:4px;width:1rem;height:1rem;",
-      "radio-group-item": "border-radius:9999px;width:1rem;height:1rem;",
-      "tabs-list": "border-radius:var(--ad-radius-lg);padding:3px;",
-      "tabs-trigger": "border-radius:var(--ad-radius-md);gap:.375rem;padding-block:.125rem;padding-inline:.375rem;font-size:.875rem;font-weight:500;line-height:1.25rem;",
-      "tabs-content": "font-size:.875rem;line-height:1.25rem;",
-      "label": "gap:.5rem;font-size:.875rem;font-weight:500;line-height:1;",
-      "field": "gap:.5rem;",
-      "field-description": "font-size:.875rem;line-height:1.25rem;",
-      "field-error": "font-size:.875rem;line-height:1.25rem;",
-      "dropdown-menu-content": "border-radius:var(--ad-radius-lg);min-width:8rem;padding:.25rem;",
-      "dropdown-menu-item": "border-radius:var(--ad-radius-md);gap:.375rem;padding-block:.25rem;padding-inline:.375rem;font-size:.875rem;line-height:1.25rem;",
-      "dropdown-menu-label": "padding-block:.25rem;padding-inline:.375rem;font-size:.75rem;font-weight:500;line-height:1rem;",
-      "progress": "border-radius:9999px;height:.25rem;",
-      "small-title": "font-size:.875rem;line-height:1.25rem;",
-      "input-md": "font-size:.875rem;line-height:1.25rem;",
-      "textarea-md": "font-size:.875rem;line-height:1.25rem;",
-      "badge-icon": "width:.75rem;height:.75rem;",
-      "select-default": "height:2rem;",
-      "select-sm": "border-radius:min(var(--ad-radius-md), 10px);height:1.75rem;"
-    },
-    "buttonHeights": {
-      "xs": "1.5rem",
-      "sm": "1.75rem",
-      "default": "2rem",
-      "lg": "2.25rem"
-    },
-    "buttonIcons": {
-      "xs": ".75rem",
-      "sm": ".875rem",
-      "default": "1rem",
-      "lg": "1rem"
-    },
-    "buttonIconPadding": {
-      "xs": {
-        "start": ".375rem",
-        "end": ".375rem"
-      },
-      "sm": {
-        "start": ".375rem",
-        "end": ".375rem"
-      },
-      "default": {
-        "start": ".5rem",
-        "end": ".5rem"
-      },
-      "lg": {
-        "start": ".5rem",
-        "end": ".5rem"
-      }
-    },
-    "cardSpace": "1rem",
-    "cardSmallSpace": ".75rem",
-    "cardFooterFill": "color-mix(in oklab,var(--color-base-200) 50%,transparent)",
-    "cardFooterBorder": true,
-    "cardFooterInset": true,
-    "cardRing": 0.1,
-    "cardDarkRing": 0.1,
-    "cardShadow": "0 0 #0000",
-    "popoverShadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-    "fieldShadow": "0 0 #0000",
-    "outlineShadow": "0 0 #0000",
-    "outlineBg": "light-dark(var(--color-base-100),color-mix(in oklab,var(--sc-input) 30%,transparent))",
-    "outlineBorder": "light-dark(var(--sc-border),var(--sc-input))",
-    "outlineHover": "light-dark(var(--color-base-200),color-mix(in oklab,var(--sc-input) 50%,transparent))",
-    "fixedRadius": false,
-    "buttonRings": {
-      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
-      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "fieldRings": {
-      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
-      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "checkboxRings": {
-      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
-      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "radioRings": {
-      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
-      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "toggleRings": {
-      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
-      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "toggleCheckedInvalidBorder": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))",
-    "fieldBg": "light-dark(transparent,color-mix(in oklab,var(--sc-input) 30%,transparent))",
-    "fieldBorder": "var(--sc-input)",
-    "inputDisabledFill": "light-dark(color-mix(in oklab,var(--sc-input) 50%,transparent),color-mix(in oklab,var(--sc-input) 80%,transparent))",
-    "selectHover": "light-dark(light-dark(transparent,color-mix(in oklab,var(--sc-input) 30%,transparent)),color-mix(in oklab,var(--sc-input) 50%,transparent))",
-    "tabsHeight": "2rem",
-    "tabActiveShadow": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
-    "checkboxShadow": "0 0 #0000",
-    "checkboxBg": "light-dark(transparent,color-mix(in oklab,var(--sc-input) 30%,transparent))",
-    "checkboxBorder": "var(--sc-input)",
-    "radioOutline": false,
-    "textBadge": false,
-    "toggleBorder": "1px",
-    "toggleRadius": "9999px",
-    "thumbRadius": "9999px",
-    "toggleShadow": "0 0 #0000",
-    "thumbShadow": "0 0 #0000",
-    "toggleBg": "light-dark(var(--sc-input),color-mix(in oklab,var(--sc-input) 80%,transparent))",
-    "toggleBorderColor": "transparent",
-    "toggleCheckedBorder": "transparent",
-    "toggleSize": {
-      "default": {
-        "h": "18.4px",
-        "w": "32px",
-        "th": "1rem",
-        "tw": "1rem"
-      },
-      "sm": {
-        "h": "14px",
-        "w": "24px",
-        "th": ".75rem",
-        "tw": ".75rem"
-      }
-    },
-    "thumbOffset": "0px"
-  },
   "vega": {
     "rules": {
       "button": "border-radius:var(--ad-radius-md);font-size:.875rem;font-weight:500;line-height:1.25rem;",
@@ -261,6 +120,147 @@
     "toggleRadius": "9999px",
     "thumbRadius": "9999px",
     "toggleShadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+    "thumbShadow": "0 0 #0000",
+    "toggleBg": "light-dark(var(--sc-input),color-mix(in oklab,var(--sc-input) 80%,transparent))",
+    "toggleBorderColor": "transparent",
+    "toggleCheckedBorder": "transparent",
+    "toggleSize": {
+      "default": {
+        "h": "18.4px",
+        "w": "32px",
+        "th": "1rem",
+        "tw": "1rem"
+      },
+      "sm": {
+        "h": "14px",
+        "w": "24px",
+        "th": ".75rem",
+        "tw": ".75rem"
+      }
+    },
+    "thumbOffset": "0px"
+  },
+  "nova": {
+    "rules": {
+      "button": "border-radius:var(--ad-radius-lg);font-size:.875rem;font-weight:500;line-height:1.25rem;",
+      "button-size-xs": "border-radius:min(var(--ad-radius-md), 10px);gap:.25rem;height:1.5rem;padding-inline:.5rem;font-size:.75rem;line-height:1rem;",
+      "button-size-sm": "border-radius:min(var(--ad-radius-md), 12px);gap:.25rem;height:1.75rem;padding-inline:.625rem;font-size:.8rem;",
+      "button-size-default": "gap:.375rem;height:2rem;padding-inline:.625rem;",
+      "button-size-lg": "gap:.375rem;height:2.25rem;padding-inline:.625rem;",
+      "input": "border-radius:var(--ad-radius-lg);height:2rem;padding-block:.25rem;padding-inline:.625rem;font-size:1rem;line-height:1.5rem;",
+      "textarea": "border-radius:var(--ad-radius-lg);padding-block:.5rem;padding-inline:.625rem;font-size:1rem;line-height:1.5rem;",
+      "select-trigger": "border-radius:var(--ad-radius-lg);padding-block:.5rem;gap:.375rem;padding-left:.625rem;padding-right:.5rem;font-size:.875rem;line-height:1.25rem;",
+      "card": "border-radius:var(--ad-radius-xl);font-size:.875rem;line-height:1.25rem;",
+      "card-header": "border-top-left-radius:var(--ad-radius-xl);border-top-right-radius:var(--ad-radius-xl);gap:.25rem;",
+      "card-title": "font-size:1rem;font-weight:500;line-height:1.375;",
+      "card-description": "font-size:.875rem;line-height:1.25rem;",
+      "badge": "border-radius:var(--ad-radius-4xl);gap:.25rem;height:1.25rem;padding-block:.125rem;padding-inline:.5rem;font-size:.75rem;font-weight:500;line-height:1rem;",
+      "checkbox": "border-radius:4px;width:1rem;height:1rem;",
+      "radio-group-item": "border-radius:9999px;width:1rem;height:1rem;",
+      "tabs-list": "border-radius:var(--ad-radius-lg);padding:3px;",
+      "tabs-trigger": "border-radius:var(--ad-radius-md);gap:.375rem;padding-block:.125rem;padding-inline:.375rem;font-size:.875rem;font-weight:500;line-height:1.25rem;",
+      "tabs-content": "font-size:.875rem;line-height:1.25rem;",
+      "label": "gap:.5rem;font-size:.875rem;font-weight:500;line-height:1;",
+      "field": "gap:.5rem;",
+      "field-description": "font-size:.875rem;line-height:1.25rem;",
+      "field-error": "font-size:.875rem;line-height:1.25rem;",
+      "dropdown-menu-content": "border-radius:var(--ad-radius-lg);min-width:8rem;padding:.25rem;",
+      "dropdown-menu-item": "border-radius:var(--ad-radius-md);gap:.375rem;padding-block:.25rem;padding-inline:.375rem;font-size:.875rem;line-height:1.25rem;",
+      "dropdown-menu-label": "padding-block:.25rem;padding-inline:.375rem;font-size:.75rem;font-weight:500;line-height:1rem;",
+      "progress": "border-radius:9999px;height:.25rem;",
+      "small-title": "font-size:.875rem;line-height:1.25rem;",
+      "input-md": "font-size:.875rem;line-height:1.25rem;",
+      "textarea-md": "font-size:.875rem;line-height:1.25rem;",
+      "badge-icon": "width:.75rem;height:.75rem;",
+      "select-default": "height:2rem;",
+      "select-sm": "border-radius:min(var(--ad-radius-md), 10px);height:1.75rem;"
+    },
+    "buttonHeights": {
+      "xs": "1.5rem",
+      "sm": "1.75rem",
+      "default": "2rem",
+      "lg": "2.25rem"
+    },
+    "buttonIcons": {
+      "xs": ".75rem",
+      "sm": ".875rem",
+      "default": "1rem",
+      "lg": "1rem"
+    },
+    "buttonIconPadding": {
+      "xs": {
+        "start": ".375rem",
+        "end": ".375rem"
+      },
+      "sm": {
+        "start": ".375rem",
+        "end": ".375rem"
+      },
+      "default": {
+        "start": ".5rem",
+        "end": ".5rem"
+      },
+      "lg": {
+        "start": ".5rem",
+        "end": ".5rem"
+      }
+    },
+    "cardSpace": "1rem",
+    "cardSmallSpace": ".75rem",
+    "cardFooterFill": "color-mix(in oklab,var(--color-base-200) 50%,transparent)",
+    "cardFooterBorder": true,
+    "cardFooterInset": true,
+    "cardRing": 0.1,
+    "cardDarkRing": 0.1,
+    "cardShadow": "0 0 #0000",
+    "popoverShadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+    "fieldShadow": "0 0 #0000",
+    "outlineShadow": "0 0 #0000",
+    "outlineBg": "light-dark(var(--color-base-100),color-mix(in oklab,var(--sc-input) 30%,transparent))",
+    "outlineBorder": "light-dark(var(--sc-border),var(--sc-input))",
+    "outlineHover": "light-dark(var(--color-base-200),color-mix(in oklab,var(--sc-input) 50%,transparent))",
+    "fixedRadius": false,
+    "buttonRings": {
+      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
+      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "fieldRings": {
+      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
+      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "checkboxRings": {
+      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
+      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "radioRings": {
+      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
+      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "toggleRings": {
+      "focus": "0 0 0 3px color-mix(in oklab,var(--sc-ring) 50%,transparent)",
+      "invalid": "0 0 0 3px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "toggleCheckedInvalidBorder": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))",
+    "fieldBg": "light-dark(transparent,color-mix(in oklab,var(--sc-input) 30%,transparent))",
+    "fieldBorder": "var(--sc-input)",
+    "inputDisabledFill": "light-dark(color-mix(in oklab,var(--sc-input) 50%,transparent),color-mix(in oklab,var(--sc-input) 80%,transparent))",
+    "selectHover": "light-dark(light-dark(transparent,color-mix(in oklab,var(--sc-input) 30%,transparent)),color-mix(in oklab,var(--sc-input) 50%,transparent))",
+    "tabsHeight": "2rem",
+    "tabActiveShadow": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+    "checkboxShadow": "0 0 #0000",
+    "checkboxBg": "light-dark(transparent,color-mix(in oklab,var(--sc-input) 30%,transparent))",
+    "checkboxBorder": "var(--sc-input)",
+    "radioOutline": false,
+    "textBadge": false,
+    "toggleBorder": "1px",
+    "toggleRadius": "9999px",
+    "thumbRadius": "9999px",
+    "toggleShadow": "0 0 #0000",
     "thumbShadow": "0 0 #0000",
     "toggleBg": "light-dark(var(--sc-input),color-mix(in oklab,var(--sc-input) 80%,transparent))",
     "toggleBorderColor": "transparent",
@@ -842,6 +842,143 @@
     },
     "thumbOffset": "0px"
   },
+  "sera": {
+    "rules": {
+      "button": "letter-spacing:.1em;text-transform:uppercase;border-radius:0;font-size:.75rem;font-weight:600;line-height:1rem;",
+      "button-size-xs": "gap:.25rem;height:1.75rem;padding-inline:.75rem;",
+      "button-size-sm": "gap:.25rem;height:2.25rem;padding-inline:1rem;",
+      "button-size-default": "gap:.375rem;height:2.5rem;padding-inline:1.5rem;",
+      "button-size-lg": "gap:.375rem;height:2.75rem;padding-inline:2rem;",
+      "input": "height:2.5rem;padding-block:.25rem;padding-inline:0;font-size:1rem;line-height:1.5rem;",
+      "textarea": "resize:none;border-radius:0;padding-block:.75rem;padding-inline:0;font-size:1rem;line-height:1.5rem;",
+      "select-trigger": "border-radius:0;gap:.375rem;padding-block:.5rem;padding-inline:0;font-size:.875rem;line-height:1.25rem;",
+      "card": "font-size:.875rem;line-height:1.25rem;",
+      "card-header": "border-radius:0;gap:.375rem;",
+      "card-title": "letter-spacing:.05em;text-transform:uppercase;font-size:1.125rem;font-weight:600;line-height:1.75rem;",
+      "card-description": "font-size:.875rem;line-height:1.625;",
+      "badge": "letter-spacing:.1em;text-transform:uppercase;border-radius:0;gap:.375rem;padding-block:0;padding-inline:0;font-size:.625rem;font-weight:600;",
+      "checkbox": "border-radius:0;width:1.125rem;height:1.125rem;",
+      "radio-group-item": "border-radius:9999px;width:1.125rem;height:1.125rem;",
+      "tabs-list": "padding:.25rem;",
+      "tabs-trigger": "letter-spacing:.05em;text-transform:uppercase;gap:.5rem;padding-block:.375rem;padding-inline:1rem;font-size:.75rem;font-weight:600;line-height:1rem;",
+      "tabs-content": "font-size:.875rem;line-height:1.25rem;",
+      "label": "letter-spacing:.025em;text-transform:uppercase;gap:.5rem;font-size:.75rem;font-weight:600;line-height:1.625;",
+      "field": "gap:.75rem;",
+      "field-description": "letter-spacing:0;text-transform:none;font-size:.875rem;line-height:1.25rem;",
+      "field-error": "font-size:.875rem;line-height:1.25rem;",
+      "dropdown-menu-content": "border-radius:0;min-width:12rem;padding:.375rem;",
+      "dropdown-menu-item": "letter-spacing:.05em;text-transform:uppercase;border-radius:0;gap:.625rem;padding-block:.5rem;padding-inline:.75rem;font-size:.75rem;font-weight:500;line-height:1rem;",
+      "dropdown-menu-label": "letter-spacing:.05em;text-transform:uppercase;padding-block:.5rem;padding-inline:.75rem;font-size:.75rem;font-weight:600;line-height:1rem;",
+      "progress": "border-radius:0;height:.125rem;",
+      "radio-label": "font-size:.875rem;line-height:1.25rem;",
+      "input-md": "font-size:.875rem;line-height:1.25rem;",
+      "textarea-md": "font-size:.875rem;line-height:1.25rem;",
+      "badge-icon": "width:.75rem;height:.75rem;",
+      "select-default": "height:2.5rem;",
+      "select-sm": "height:2.25rem;"
+    },
+    "buttonHeights": {
+      "xs": "1.75rem",
+      "sm": "2.25rem",
+      "default": "2.5rem",
+      "lg": "2.75rem"
+    },
+    "buttonIcons": {
+      "xs": ".75rem",
+      "sm": ".875rem",
+      "default": ".875rem",
+      "lg": ".875rem"
+    },
+    "buttonIconPadding": {
+      "xs": {
+        "start": ".5rem",
+        "end": ".5rem"
+      },
+      "sm": {
+        "start": ".75rem",
+        "end": ".75rem"
+      },
+      "default": {
+        "start": "1rem",
+        "end": "1rem"
+      },
+      "lg": {
+        "start": "1.25rem",
+        "end": "1.25rem"
+      }
+    },
+    "cardSpace": "2rem",
+    "cardSmallSpace": "1.25rem",
+    "cardFooterFill": "transparent",
+    "cardFooterBorder": false,
+    "cardFooterInset": false,
+    "cardRing": 0.05,
+    "cardDarkRing": 0.05,
+    "cardShadow": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+    "popoverShadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+    "fieldShadow": "0 0 #0000",
+    "outlineShadow": "0 0 #0000",
+    "outlineBg": "transparent",
+    "outlineBorder": "var(--sc-border)",
+    "outlineHover": "light-dark(var(--color-base-200),color-mix(in oklab,var(--sc-input) 30%,transparent))",
+    "fixedRadius": true,
+    "buttonRings": {
+      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
+      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "fieldRings": null,
+    "checkboxRings": {
+      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
+      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "radioRings": {
+      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
+      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "toggleRings": {
+      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
+      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
+      "border": "light-dark(color-mix(in oklab,var(--sc-input) 50%,transparent),color-mix(in oklab,var(--color-error) 50%,transparent))"
+    },
+    "toggleCheckedInvalidBorder": "light-dark(var(--color-primary),color-mix(in oklab,var(--color-error) 50%,transparent))",
+    "fieldBg": "transparent",
+    "fieldBorder": "transparent",
+    "inputDisabledFill": "",
+    "selectHover": "transparent",
+    "tabsHeight": "2.5rem",
+    "tabActiveShadow": "0 0 #0000",
+    "checkboxShadow": "0 0 #0000",
+    "checkboxBg": "transparent",
+    "checkboxBorder": "var(--sc-input)",
+    "radioOutline": true,
+    "textBadge": true,
+    "toggleBorder": "1px",
+    "toggleRadius": "0",
+    "thumbRadius": "0",
+    "toggleShadow": "0 0 #0000",
+    "thumbShadow": "0 0 #0000",
+    "toggleBg": "var(--sc-input)",
+    "toggleBorderColor": "color-mix(in oklab,var(--sc-input) 50%,transparent)",
+    "toggleCheckedBorder": "var(--color-primary)",
+    "toggleSize": {
+      "default": {
+        "h": "1.125rem",
+        "w": "2.0625rem",
+        "th": ".875rem",
+        "tw": ".875rem"
+      },
+      "sm": {
+        "h": ".875rem",
+        "w": "1.5625rem",
+        "th": ".625rem",
+        "tw": ".625rem"
+      }
+    },
+    "thumbOffset": ".0625rem"
+  },
   "rhea": {
     "rules": {
       "button": "border-radius:var(--ad-radius-2xl);font-size:.875rem;font-weight:500;line-height:1.25rem;",
@@ -981,142 +1118,5 @@
       }
     },
     "thumbOffset": "0px"
-  },
-  "sera": {
-    "rules": {
-      "button": "letter-spacing:.1em;text-transform:uppercase;border-radius:0;font-size:.75rem;font-weight:600;line-height:1rem;",
-      "button-size-xs": "gap:.25rem;height:1.75rem;padding-inline:.75rem;",
-      "button-size-sm": "gap:.25rem;height:2.25rem;padding-inline:1rem;",
-      "button-size-default": "gap:.375rem;height:2.5rem;padding-inline:1.5rem;",
-      "button-size-lg": "gap:.375rem;height:2.75rem;padding-inline:2rem;",
-      "input": "height:2.5rem;padding-block:.25rem;padding-inline:0;font-size:1rem;line-height:1.5rem;",
-      "textarea": "resize:none;border-radius:0;padding-block:.75rem;padding-inline:0;font-size:1rem;line-height:1.5rem;",
-      "select-trigger": "border-radius:0;gap:.375rem;padding-block:.5rem;padding-inline:0;font-size:.875rem;line-height:1.25rem;",
-      "card": "font-size:.875rem;line-height:1.25rem;",
-      "card-header": "border-radius:0;gap:.375rem;",
-      "card-title": "letter-spacing:.05em;text-transform:uppercase;font-size:1.125rem;font-weight:600;line-height:1.75rem;",
-      "card-description": "font-size:.875rem;line-height:1.625;",
-      "badge": "letter-spacing:.1em;text-transform:uppercase;border-radius:0;gap:.375rem;padding-block:0;padding-inline:0;font-size:.625rem;font-weight:600;",
-      "checkbox": "border-radius:0;width:1.125rem;height:1.125rem;",
-      "radio-group-item": "border-radius:9999px;width:1.125rem;height:1.125rem;",
-      "tabs-list": "padding:.25rem;",
-      "tabs-trigger": "letter-spacing:.05em;text-transform:uppercase;gap:.5rem;padding-block:.375rem;padding-inline:1rem;font-size:.75rem;font-weight:600;line-height:1rem;",
-      "tabs-content": "font-size:.875rem;line-height:1.25rem;",
-      "label": "letter-spacing:.025em;text-transform:uppercase;gap:.5rem;font-size:.75rem;font-weight:600;line-height:1.625;",
-      "field": "gap:.75rem;",
-      "field-description": "letter-spacing:0;text-transform:none;font-size:.875rem;line-height:1.25rem;",
-      "field-error": "font-size:.875rem;line-height:1.25rem;",
-      "dropdown-menu-content": "border-radius:0;min-width:12rem;padding:.375rem;",
-      "dropdown-menu-item": "letter-spacing:.05em;text-transform:uppercase;border-radius:0;gap:.625rem;padding-block:.5rem;padding-inline:.75rem;font-size:.75rem;font-weight:500;line-height:1rem;",
-      "dropdown-menu-label": "letter-spacing:.05em;text-transform:uppercase;padding-block:.5rem;padding-inline:.75rem;font-size:.75rem;font-weight:600;line-height:1rem;",
-      "progress": "border-radius:0;height:.125rem;",
-      "radio-label": "font-size:.875rem;line-height:1.25rem;",
-      "input-md": "font-size:.875rem;line-height:1.25rem;",
-      "textarea-md": "font-size:.875rem;line-height:1.25rem;",
-      "badge-icon": "width:.75rem;height:.75rem;",
-      "select-default": "height:2.5rem;",
-      "select-sm": "height:2.25rem;"
-    },
-    "buttonHeights": {
-      "xs": "1.75rem",
-      "sm": "2.25rem",
-      "default": "2.5rem",
-      "lg": "2.75rem"
-    },
-    "buttonIcons": {
-      "xs": ".75rem",
-      "sm": ".875rem",
-      "default": ".875rem",
-      "lg": ".875rem"
-    },
-    "buttonIconPadding": {
-      "xs": {
-        "start": ".5rem",
-        "end": ".5rem"
-      },
-      "sm": {
-        "start": ".75rem",
-        "end": ".75rem"
-      },
-      "default": {
-        "start": "1rem",
-        "end": "1rem"
-      },
-      "lg": {
-        "start": "1.25rem",
-        "end": "1.25rem"
-      }
-    },
-    "cardSpace": "2rem",
-    "cardSmallSpace": "1.25rem",
-    "cardFooterFill": "transparent",
-    "cardFooterBorder": false,
-    "cardFooterInset": false,
-    "cardRing": 0.05,
-    "cardDarkRing": 0.05,
-    "cardShadow": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
-    "popoverShadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-    "fieldShadow": "0 0 #0000",
-    "outlineShadow": "0 0 #0000",
-    "outlineBg": "transparent",
-    "outlineBorder": "var(--sc-border)",
-    "outlineHover": "light-dark(var(--color-base-200),color-mix(in oklab,var(--sc-input) 30%,transparent))",
-    "fixedRadius": true,
-    "buttonRings": {
-      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
-      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "fieldRings": null,
-    "checkboxRings": {
-      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
-      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "radioRings": {
-      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
-      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(var(--color-error),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "toggleRings": {
-      "focus": "0 0 0 2px color-mix(in oklab,var(--sc-ring) 30%,transparent)",
-      "invalid": "0 0 0 2px light-dark(color-mix(in oklab,var(--color-error) 20%,transparent),color-mix(in oklab,var(--color-error) 40%,transparent))",
-      "border": "light-dark(color-mix(in oklab,var(--sc-input) 50%,transparent),color-mix(in oklab,var(--color-error) 50%,transparent))"
-    },
-    "toggleCheckedInvalidBorder": "light-dark(var(--color-primary),color-mix(in oklab,var(--color-error) 50%,transparent))",
-    "fieldBg": "transparent",
-    "fieldBorder": "transparent",
-    "inputDisabledFill": "",
-    "selectHover": "transparent",
-    "tabsHeight": "2.5rem",
-    "tabActiveShadow": "0 0 #0000",
-    "checkboxShadow": "0 0 #0000",
-    "checkboxBg": "transparent",
-    "checkboxBorder": "var(--sc-input)",
-    "radioOutline": true,
-    "textBadge": true,
-    "toggleBorder": "1px",
-    "toggleRadius": "0",
-    "thumbRadius": "0",
-    "toggleShadow": "0 0 #0000",
-    "thumbShadow": "0 0 #0000",
-    "toggleBg": "var(--sc-input)",
-    "toggleBorderColor": "color-mix(in oklab,var(--sc-input) 50%,transparent)",
-    "toggleCheckedBorder": "var(--color-primary)",
-    "toggleSize": {
-      "default": {
-        "h": "1.125rem",
-        "w": "2.0625rem",
-        "th": ".875rem",
-        "tw": ".875rem"
-      },
-      "sm": {
-        "h": ".875rem",
-        "w": "1.5625rem",
-        "th": ".625rem",
-        "tw": ".625rem"
-      }
-    },
-    "thumbOffset": ".0625rem"
   }
 }

@@ -24,7 +24,7 @@ mise run update
 ```
 
 - 패키지: Bun으로 최신 버전을 갱신하고 `bun.lock`에 고정합니다.
-- `scripts/sync-shadcn.ts`가 shadcn 공식 저장소에서 Create 기본 스타일, 팔레트, 반경과 프리셋 값의 인코딩 순서를 읽습니다. 사용 커밋과 검토한 컴포넌트 규칙의 지문은 `src/data/themes.json`이 소유합니다. 특정 커밋은 `bun run scripts/sync-shadcn.ts <전체 SHA>`로 지정합니다.
+- `scripts/sync-shadcn.ts`가 shadcn 공식 저장소에서 Create 기본 스타일, 스타일 표시 순서, 팔레트, 반경과 프리셋 값의 인코딩 순서를 읽습니다. 사용 커밋과 검토한 컴포넌트 규칙의 지문은 `src/data/themes.json`이 소유합니다. 특정 커밋은 `bun run scripts/sync-shadcn.ts <전체 SHA>`로 지정합니다.
 - `scripts/compile-profile.ts`가 shadcn의 `style-*.css`에서 컴포넌트 치수, 반경, 여백, 아이콘 크기, 그림자, 포커스와 오류 상태 등을 추출합니다. 동기화 시 설치된 Tailwind로 치수를 계산해 `src/data/profiles.json`을 생성합니다. 매핑을 변경할 때는 생성기와 `src/adapter.ts`를 수정합니다.
 - 추출 대상 값만 바뀌면 기존 지문과 대조한 원본을 기준으로 자동 갱신합니다. 매핑 밖의 규칙이 바뀌면 파일을 쓰기 전에 중단됩니다. 이 경우 기존 `tests/fixtures/shadcn/style-*.css`와 새 원본의 차이를 검토하고, 필요한 매핑을 반영한 뒤 해당 스타일의 `styleHashes`를 갱신해 동기화를 다시 실행합니다. 빠른 검사는 저장한 원본에서 프로필과 컴포넌트 CSS를 재생성해 두 결과를 비교합니다.
 - 추가 컴포넌트: 대응하는 원본 규칙을 재컴파일합니다. 기존 대응 규칙이 삭제되면 `componentRules` 검사에서 중단합니다. 프리셋 형식이 바뀌면 `presetFormatHash` 검사에서 중단하므로 `src/presets.ts`의 호환성을 검토해야 합니다.

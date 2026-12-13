@@ -29,12 +29,14 @@ if (!/^[a-f0-9]{40}$/.test(ref))
   throw new Error("Pass a full shadcn commit SHA");
 const raw = (path: string, commit = ref) =>
   get(`https://raw.githubusercontent.com/shadcn-ui/ui/${commit}/${path}`);
-const [themesText, configText, baseColorsText, license] = await Promise.all([
-  raw("apps/v4/registry/themes.ts"),
-  raw("apps/v4/registry/config.ts"),
-  raw("apps/v4/registry/base-colors.ts"),
-  raw("LICENSE.md"),
-]);
+const [themesText, configText, baseColorsText, stylesText, license] =
+  await Promise.all([
+    raw("apps/v4/registry/themes.ts"),
+    raw("apps/v4/registry/config.ts"),
+    raw("apps/v4/registry/base-colors.ts"),
+    raw("apps/v4/registry/styles.tsx"),
+    raw("LICENSE.md"),
+  ]);
 const previewSource = await raw(
   "apps/v4/registry/bases/base/blocks/preview-02/index.tsx",
 );
@@ -68,7 +70,20 @@ const componentStyles: Record<
 > = {};
 const componentRules: Record<string, string[]> = {};
 const referenceStyles: Record<string, string> = {};
-for (const name of Object.keys(current.styleHashes)) {
+// STYLES includes JSX icons, so read only the literal names.
+const styleNames = Array.from(
+  stylesText.matchAll(/^ {4}name: "([a-z][a-z0-9-]*)",$/gm),
+  (match) => match[1],
+);
+const reviewedStyles = Object.keys(current.styleHashes);
+if (
+  styleNames.length !== reviewedStyles.length ||
+  !reviewedStyles.every((name) => styleNames.includes(name))
+)
+  throw new Error(
+    "Upstream style list changed. Review the supported styles before syncing.",
+  );
+for (const name of styleNames) {
   const path = `apps/v4/registry/styles/style-${name}.css`;
   const css = await raw(path);
   referenceStyles[name] = css;

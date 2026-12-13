@@ -1130,18 +1130,18 @@
   },
   "chartTokenNames": ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"],
   "styleHashes": {
-    "nova": "42cf7ea99041d2655f569ef150c7b973bd35dbbf7f84ff48c25fb54f09c5369e",
     "vega": "869560ceccf40938db485f585e92ea00c91bb9b79427a6705d4cca1f1b0e9a87",
+    "nova": "42cf7ea99041d2655f569ef150c7b973bd35dbbf7f84ff48c25fb54f09c5369e",
     "maia": "2f7b5e7d4b59e585e24fb3a46a574dc28bfa30f32822ce38fdbc22981a0cddb0",
     "lyra": "588019466735d713aa6bf589d80662c1cf64a460b13e88ced404e722c6ac7706",
     "mira": "beba5a9900141abec2dca87d508e277324845a1b23435b0f8fd1a8a8e6f39bbf",
     "luma": "780dfbce436803ed8c2d78c9ce6b1a4c3d20348fb73c79044a02dcf442b9ee30",
-    "rhea": "083785017bcc2d1989b3491ca9524bae594a08c845c83dd720533eb4868385fd",
-    "sera": "2fa0adb21770f500285bf761267ed1a2f3e8faaead3aa17a418c13b3ab5b8e9b"
+    "sera": "2fa0adb21770f500285bf761267ed1a2f3e8faaead3aa17a418c13b3ab5b8e9b",
+    "rhea": "083785017bcc2d1989b3491ca9524bae594a08c845c83dd720533eb4868385fd"
   },
   "presetFormatHash": "9be7df330e9c6afdd5d67d41b78393245b168327ef86ca3eef1e593191b86565",
   "componentRules": {
-    "nova": [
+    "vega": [
       "accordion-item",
       "accordion-trigger",
       "accordion-content-inner",
@@ -1192,7 +1192,7 @@
       "toast",
       "tooltip-content"
     ],
-    "vega": [
+    "nova": [
       "accordion-item",
       "accordion-trigger",
       "accordion-content-inner",
@@ -1446,7 +1446,7 @@
       "toast",
       "tooltip-content"
     ],
-    "rhea": [
+    "sera": [
       "accordion-item",
       "accordion-trigger",
       "accordion-content-inner",
@@ -1497,7 +1497,7 @@
       "toast",
       "tooltip-content"
     ],
-    "sera": [
+    "rhea": [
       "accordion-item",
       "accordion-trigger",
       "accordion-content-inner",
