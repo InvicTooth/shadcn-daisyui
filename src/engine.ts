@@ -58,8 +58,8 @@ export const TITLES: Record<string, string> = {
   lyra: "Lyra",
   mira: "Mira",
   luma: "Luma",
-  rhea: "Rhea",
   sera: "Sera",
+  rhea: "Rhea",
 };
 const SCALE: Record<string, number> = DATA.radiusScale;
 export const pick = <T>(array: T[]) =>

@@ -115,11 +115,6 @@ html[data-ui-mode="dark"] {
   letter-spacing: -0.35px;
   white-space: nowrap;
 }
-.brand-mark {
-  width: 22px;
-  height: 22px;
-  stroke-width: 3;
-}
 .brand-divider {
   color: #b5b5b5;
   font-weight: 400;

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>daisyUI / create</title>
+  <defs>
+    <linearGradient id="petals" x1=".2" y1="0" x2=".72" y2="1">
+      <stop stop-color="#ffe660"/>
+      <stop offset=".5" stop-color="#ffc561"/>
+      <stop offset="1" stop-color="#ff9976"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".17" cy=".09" r=".97">
+      <stop stop-color="#ffeb17"/>
+      <stop offset=".54" stop-color="#ffcc2c"/>
+      <stop offset="1" stop-color="#ff955e"/>
+    </radialGradient>
+    <radialGradient id="glass" cx=".93" cy="1.54" r="1.64">
+      <stop stop-color="#08070d"/>
+      <stop offset=".8" stop-color="#16141f"/>
+      <stop offset=".8" stop-color="#302e3a"/>
+      <stop offset="1" stop-color="#403c4d"/>
+    </radialGradient>
+    <path id="visor" d="M26 29 Q64 23 102 29 Q117 31 114 49 L111 64
+      Q107 84 88 83 C78 83 73 79 64 79 S50 83 40 83
+      Q21 84 17 64 L14 49 Q11 31 26 29Z"/>
+  </defs>
+  <path fill="url(#petals)" d="M43.5 14.5
+    A22 22 0 0 1 84.5 14.5 A22 22 0 0 1 113.5 43.5
+    A22 22 0 0 1 113.5 84.5 A22 22 0 0 1 84.5 113.5
+    A22 22 0 0 1 43.5 113.5 A22 22 0 0 1 14.5 84.5
+    A22 22 0 0 1 14.5 43.5 A22 22 0 0 1 43.5 14.5Z"/>
+  <path fill="url(#face)" d="M43.5 14.5
+    A39 39 0 0 0 84.5 14.5 A39 39 0 0 0 113.5 43.5
+    A39 39 0 0 0 113.5 84.5 A39 39 0 0 0 84.5 113.5
+    A39 39 0 0 0 43.5 113.5 A39 39 0 0 0 14.5 84.5
+    A39 39 0 0 0 14.5 43.5 A39 39 0 0 0 43.5 14.5Z"/>
+  <use href="#visor" y="2" fill="#e84917" opacity=".35"/>
+  <use href="#visor" fill="url(#glass)"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#fff" stroke-width="8.5" d="M46 67 78 35 M65 70 82 53"/>
+    <path stroke="#f76b56" stroke-width="5" d="M28 89l4 5 M38 89l3 3 M87 92l3-3 M96 94l4-5"/>
+    <path stroke="#1d1220" stroke-width="7.5" d="M53 94q11 12 22 0"/>
+  </g>
+</svg>
